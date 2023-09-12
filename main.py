@@ -7,7 +7,8 @@ import db
 # Create a configparser object
 config = configparser.ConfigParser()
 
-
+db_cursor = None
+excel_filename = 'sales.xlsx'
 # Get commandline arguments
 args = sys.argv[1:]
 path = None
@@ -33,9 +34,9 @@ if os.path.isfile(path):
     username = config.get('database', 'user')
     password = config.get('database', 'password')
 
-    url = config.get('url')
+    url = config.get('url','url')
 
-    db_cursor = None
+    
 
     # Connect to the database
     try:
@@ -47,16 +48,24 @@ if os.path.isfile(path):
             password=password
         )
         db_cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
+        print("Connected to database")
     except psycopg2.Error as e:
         print("I am unable to connect to the database")
         print(e)
         sys.exit(1)
 
-    filename = analytics.get_excel_file(db_cursor)
     data = db.get_companydetails(db_cursor)
-    data['destinations'] = db.get_receipients(db_cursor)
-    data["subject"] = "Melivo Analytics"
-    sender.send_data(data, filename, url)
+    data = db.get_most_profitable_products(db_cursor, '2023-06-01', '2023-07-01')
+    # Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(data, excel_filename, 'Most Profitable Products')
+    data = db.get_top_selling_products(db_cursor, '2023-06-01', '2023-07-01')
+    # Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(data, excel_filename, 'Top Selling Products')
+    
+    # print(dqata)
+    # data['destinations'] = db.get_receipients(db_cursor)
+    # data["subject"] = "Melivo Analytics"
+    # sender.send_data(data, filename, url)
     conn.close()
 else:
     print('Config File not found', path)
