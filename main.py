@@ -62,10 +62,9 @@ if os.path.isfile(path):
     # Add data to an Excel Sheet
     analytics.data_to_excel_sheet(data, excel_filename, 'Top Selling Products')
     
-    # print(dqata)
-    # data['destinations'] = db.get_receipients(db_cursor)
-    # data["subject"] = "Melivo Analytics"
-    # sender.send_data(data, filename, url)
+    data['destinations'] = db.get_receipients(db_cursor)
+    data["subject"] = "Melivo Analytics"
+    sender.send_data(data, excel_filename, url)
     conn.close()
 else:
     print('Config File not found', path)
