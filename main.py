@@ -59,8 +59,19 @@ if os.path.isfile(path):
     # Add data to an Excel Sheet
     analytics.data_to_excel_sheet(data, excel_filename, 'Most Profitable Products')
     data = db.get_top_selling_products(db_cursor, '2023-06-01', '2023-07-01')
+
     # Add data to an Excel Sheet
     analytics.data_to_excel_sheet(data, excel_filename, 'Top Selling Products')
+
+    #Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(data, excel_filename, 'Most Popular Categories')
+    data = db.most_popular_categories(db_cursor, '2023-06-01', '2023-07-01')
+
+    #Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(data, excel_filename, 'Stock Ageing')
+    data = db.stock_ageing(db_cursor, '2023-06-01', '2023-07-01')
+
+    print(data)
     
     data['destinations'] = db.get_receipients(db_cursor)
     data["subject"] = "Melivo Analytics"

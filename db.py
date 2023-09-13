@@ -207,7 +207,37 @@ def get_total_sales_by_currency(db_cursor, from_date, to_date):
         )
     return sales
 
+def most_popular_categories(db_cursor, from_date, to_date):
+    params = {'from_date': from_date, 'to_date': to_date}
+    sql = """SELECT categories.category, COUNT(*) AS quantity_sold
+    FROM categories
+    INNER JOIN products ON categories.categoryid = products.categoryid
+    INNER JOIN saledetails ON products.productcode = saledetails.productcode
+    INNER JOIN sales s ON saledetails.saleid = s.saleid
+    where s.saledate>=%(from_date)s and s.saledate<=%(to_date)s
+    GROUP BY categories.category
+    ORDER BY quantity_sold DESC;"""
+
+    db_cursor.execute(sql, params)
+    rows = db_cursor.fetchall()
+    products = []
+    for (category,quantity_sold) in rows:
+        products.append({"category": category,"quantity_sold": quantity_sold})
+    return products
 
 
+def stock_ageing(db_cursor, from_date, to_date):
+    params = {'from_date': from_date, 'to_date': to_date}
+    sql = """SELECT sa.productcode, ROUND(sa.quantity, 0), sa.days, p.description
+   FROM stockageing sa
+   JOIN products p ON sa.productcode = p.productcode
+   JOIN saledetails sd ON sa.productcode = sd.productcode
+   JOIN sales s ON sd.saleid = s.saleid
+   WHERE sa.days > 20 AND sa.quantity > 0 AND s.saledate>=%(from_date)s AND s.saledate<=%(to_date)s;"""
 
-    
+    db_cursor.execute(sql, params)
+    rows = db_cursor.fetchall()
+    products = []
+    for (stockageing,quantity,days,description) in rows:
+        products.append({"stockageing": stockageing,"quantity": quantity,"days":days})
+    return products
