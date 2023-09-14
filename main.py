@@ -55,25 +55,28 @@ if os.path.isfile(path):
         sys.exit(1)
 
     data = db.get_companydetails(db_cursor)
-    data = db.get_most_profitable_products(db_cursor, '2023-06-01', '2023-07-01')
+
+    profitable_products_data = db.get_most_profitable_products(db_cursor, '2023-06-01', '2023-07-01')
     # Add data to an Excel Sheet
-    analytics.data_to_excel_sheet(data, excel_filename, 'Most Profitable Products')
-    data = db.get_top_selling_products(db_cursor, '2023-06-01', '2023-07-01')
+    analytics.data_to_excel_sheet(profitable_products_data, excel_filename, 'Most Profitable Products')
 
+
+    top_selling_products_data = db.get_top_selling_products(db_cursor, '2023-06-01', '2023-07-01')
     # Add data to an Excel Sheet
-    analytics.data_to_excel_sheet(data, excel_filename, 'Top Selling Products')
+    analytics.data_to_excel_sheet(top_selling_products_data, excel_filename, 'Top Selling Products')
 
+    most_popular_categories_data = db.most_popular_categories(db_cursor, '2023-06-01', '2023-07-01')
     #Add data to an Excel Sheet
-    analytics.data_to_excel_sheet(data, excel_filename, 'Most Popular Categories')
-    data = db.most_popular_categories(db_cursor, '2023-06-01', '2023-07-01')
-
-    #Add data to an Excel Sheet
-    analytics.data_to_excel_sheet(data, excel_filename, 'Stock Ageing')
-    data = db.stock_ageing(db_cursor, '2023-06-01', '2023-07-01')
-
-    print(data)
+    analytics.data_to_excel_sheet(most_popular_categories_data, excel_filename, 'Most Popular Categories')
     
-    data['destinations'] = db.get_receipients(db_cursor)
+    stock_ageing_data = db.stock_ageing(db_cursor, '2023-06-01', '2023-07-01')
+    #Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(stock_ageing_data, excel_filename, 'Stock Ageing')
+    
+
+    # print(data)
+    
+    # data['destinations'] = db.get_receipients(db_cursor)
     data["subject"] = "Melivo Analytics"
     sender.send_data(data, excel_filename, url)
     conn.close()
