@@ -33,7 +33,7 @@ def data_to_excel_sheet(data, filename, sheetname):
     # Write the headers using openpyxl.Worksheet.cell method and bold font
     headers = list(data[0].keys())
     for col, header in enumerate(headers):
-        worksheet.cell(row=1, column=col+1).value = header
+        worksheet.cell(row=1, column=col+1).value = header.capitalize()
         worksheet.cell(row=1, column=col+1).font = openpyxl.styles.Font(bold=True)
 
     # Write the data using openpyxl.Worksheet.cell method
@@ -58,6 +58,19 @@ def data_to_excel_sheet(data, filename, sheetname):
 
     # Add the table object to the worksheet using ws.add_table method
     worksheet.add_table(table)
+
+    #Resize the columns using openpyxl.worksheet.worksheet.Worksheet.column_dimensions method
+    for col in worksheet.columns:
+        max_length = 0
+        column = col[0].column_letter
+        for cell in col:
+            try:
+                if len(str(cell.value)) > max_length:
+                    max_length = len(str(cell.value))
+            except:
+                pass
+        adjusted_width = (max_length + 2) * 1.2
+        worksheet.column_dimensions[column].width = adjusted_width
 
     # Save the excel file using openpyxl.Workbook.save method
     workbook.save(filename) 
