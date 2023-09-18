@@ -253,8 +253,8 @@ def stock_ageing(db_cursor, from_date, to_date):
     db_cursor.execute(sql, params)
     rows = db_cursor.fetchall()
     products = []
-    for (stockageing,quantity,days,description) in rows:
-        products.append({"stockageing": stockageing,"quantity": quantity,"days":days,"decription":description})
+    for (productcode,quantity,days,description) in rows:
+        products.append({"productcode": productcode,"quantity": quantity,"days":days,"description":description})
     return products
 
 

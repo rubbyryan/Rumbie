@@ -2,6 +2,14 @@ import db
 import pandas as pd
 import openpyxl
 import logging
+
+# Define a helper function to convert column number to letter
+def colnum_string(n):
+    string = ""
+    while n > 0:
+        n, remainder = divmod(n - 1, 26)
+    string = chr(65 + remainder) + string
+    return string
     
 def data_to_excel_sheet(data, filename, sheetname):
     logging.info("Adding data to excel sheet - " + sheetname)
@@ -11,11 +19,13 @@ def data_to_excel_sheet(data, filename, sheetname):
     except FileNotFoundError:
         workbook = openpyxl.Workbook()
 
-    # Create or get the sheet using openpyxl.Workbook.create_sheet or openpyxl.Workbook.get_sheet_by_name method
+    #Get the sheet using openpyxl.Workbook.create_sheet or openpyxl.Workbook.get_sheet_by_name method
     if sheetname in workbook.sheetnames:
         worksheet = workbook.get_sheet_by_name(sheetname)
-    else:
-        worksheet = workbook.create_sheet(sheetname)
+        #Delete the sheet
+        workbook.remove_sheet(worksheet)
+    #Create a new sheet
+    worksheet = workbook.create_sheet(sheetname)
 
     if len(data) == 0:
         logging.info("No data to add to excel sheet - " + sheetname)
@@ -25,10 +35,30 @@ def data_to_excel_sheet(data, filename, sheetname):
     for col, header in enumerate(headers):
         worksheet.cell(row=1, column=col+1).value = header
         worksheet.cell(row=1, column=col+1).font = openpyxl.styles.Font(bold=True)
-    
+
     # Write the data using openpyxl.Worksheet.cell method
     for row, row_data in enumerate(data):
         for col, key in enumerate(row_data):
             worksheet.cell(row=row+2, column=col+1).value = row_data[key]
+
+    # Format the table using openpyxl.worksheet.table.Table and TableStyleInfo objects
+    # Define the table name and range
+    table_name = "Table - " + sheetname 
+    table_name = table_name.replace(" ", "_")
+    table_range = f"A1:{colnum_string(len(headers))}{len(data)+1}"
+
+    # Create a table object with the name and range
+    table = openpyxl.worksheet.table.Table(displayName=table_name, ref=table_range)
+
+    # Create a style object with a predefined style name and options
+    style = openpyxl.worksheet.table.TableStyleInfo(name="TableStyleMedium9", showFirstColumn=False, showLastColumn=False, showRowStripes=True, showColumnStripes=False)
+
+    # Assign the style to the table object
+    table.tableStyleInfo = style
+
+    # Add the table object to the worksheet using ws.add_table method
+    worksheet.add_table(table)
+
     # Save the excel file using openpyxl.Workbook.save method
-    workbook.save(filename)
+    workbook.save(filename) 
+
