@@ -1,8 +1,10 @@
 import db
 import pandas as pd
 import openpyxl
+import logging
     
 def data_to_excel_sheet(data, filename, sheetname):
+    logging.info("Adding data to excel sheet - " + sheetname)
     # Load or create the excel file using openpyxl.load_workbook or openpyxl.Workbook method
     try:
         workbook = openpyxl.load_workbook(filename)
@@ -15,6 +17,9 @@ def data_to_excel_sheet(data, filename, sheetname):
     else:
         worksheet = workbook.create_sheet(sheetname)
 
+    if len(data) == 0:
+        logging.info("No data to add to excel sheet - " + sheetname)
+        return
     # Write the headers using openpyxl.Worksheet.cell method and bold font
     headers = list(data[0].keys())
     for col, header in enumerate(headers):

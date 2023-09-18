@@ -3,12 +3,28 @@ import configparser, sys, getopt, os.path, psycopg2, psycopg2.extras
 import analytics
 import sender
 import db
+import os
+import logging
+logging.basicConfig(format='%(asctime)s,%(msecs)03d %(levelname)-8s [%(filename)s:%(lineno)d] %(message)s',
+    datefmt='%Y-%m-%d:%H:%M:%S',
+    level=logging.DEBUG)
+
+# Check if the operating system is windows
+if os.name == "nt":
+    import winreg
 
 # Create a configparser object
 config = configparser.ConfigParser()
 
 db_cursor = None
 excel_filename = 'sales.xlsx'
+start_date = '2022-06-01'
+end_date = '2022-07-01'
+db_name = None
+db_host = None
+db_port = None
+db_user = None
+db_pass = None
 # Get commandline arguments
 args = sys.argv[1:]
 path = None
@@ -25,60 +41,88 @@ if path is None:
     path = script_directory + '/config.ini'
 # Read the configuration file
 
-if os.path.isfile(path):
+# Check if the operating system is windows
+if os.name == "nt":
+	# Define the values to read
+    values = ["dbName", "dbHost", "dbPort", "dbPass", "dbUser"]
+
+	# Define the registry path
+    reg_path = r"Software\Elenoc Systems\POSAdmin\Company1"
+
+	# Open the registry key using winreg.OpenKey method
+    try:
+        reg_key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, reg_path)
+		# Loop through the values to read
+        db_name = winreg.QueryValueEx(reg_key, "dbName")[0]
+        db_host = winreg.QueryValueEx(reg_key, "dbHost")[0]
+        db_port = winreg.QueryValueEx(reg_key, "dbPort")[0]
+        db_user = winreg.QueryValueEx(reg_key, "dbUser")[0]
+        db_pass = winreg.QueryValueEx(reg_key, "dbPass")[0]
+
+		# Close the registry key using winreg.CloseKey method
+        winreg.CloseKey(reg_key)
+    except FileNotFoundError:
+        print("The registry key does not exist.")
+
+elif os.path.isfile(path):
+    logging.info("Reading configuration file")
     config.read(path)
 
-    host = config.get('database', 'host')
-    port = config.get('database', 'port')
-    database = config.get('database', 'dbname')
-    username = config.get('database', 'user')
-    password = config.get('database', 'password')
+    db_host = config.get('database', 'host')
+    db_port = config.get('database', 'port')
+    db_name = config.get('database', 'dbname')
+    db_user = config.get('database', 'user')
+    db_pass = config.get('database', 'password')
 
     url = config.get('url','url')
 
     
-
+if db_host and db_port and db_name and db_user and db_pass:
     # Connect to the database
     try:
         conn = psycopg2.connect(
-            host=host,
-            port=int(port),
-            dbname=database,
-            user=username,
-            password=password
+            host=db_host,
+            port=int(db_port),
+            dbname=db_name,
+            user=db_user,
+            password=db_pass
         )
+        conn.autocommit = True
         db_cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
-        print("Connected to database")
+        logging.info("Connected to database")
     except psycopg2.Error as e:
-        print("I am unable to connect to the database")
+        logging.error("Unable to connect to database")
         print(e)
         sys.exit(1)
 
     data = db.get_companydetails(db_cursor)
 
-    profitable_products_data = db.get_most_profitable_products(db_cursor, '2023-06-01', '2023-07-01')
+    profitable_products_data = db.get_most_profitable_products(db_cursor, start_date, end_date)
     # Add data to an Excel Sheet
     analytics.data_to_excel_sheet(profitable_products_data, excel_filename, 'Most Profitable Products')
 
 
-    top_selling_products_data = db.get_top_selling_products(db_cursor, '2023-06-01', '2023-07-01')
-    # Add data to an Excel Sheet
-    analytics.data_to_excel_sheet(top_selling_products_data, excel_filename, 'Top Selling Products')
+    # top_selling_products_data = db.get_top_selling_products(db_cursor, start_date, end_date)
+    # # Add data to an Excel Sheet
+    # analytics.data_to_excel_sheet(top_selling_products_data, excel_filename, 'Top Selling Products')
 
-    most_popular_categories_data = db.most_popular_categories(db_cursor, '2023-06-01', '2023-07-01')
-    #Add data to an Excel Sheet
-    analytics.data_to_excel_sheet(most_popular_categories_data, excel_filename, 'Most Popular Categories')
+    # most_popular_categories_data = db.most_popular_categories(db_cursor, start_date, end_date)
+    # #Add data to an Excel Sheet
+    # analytics.data_to_excel_sheet(most_popular_categories_data, excel_filename, 'Most Popular Categories')
     
-    stock_ageing_data = db.stock_ageing(db_cursor, '2023-06-01', '2023-07-01')
-    #Add data to an Excel Sheet
-    analytics.data_to_excel_sheet(stock_ageing_data, excel_filename, 'Stock Ageing')
+    # stock_ageing_data = db.stock_ageing(db_cursor, start_date, end_date)
+    # #Add data to an Excel Sheet
+    # analytics.data_to_excel_sheet(stock_ageing_data, excel_filename, 'Stock Ageing')
     
 
     # print(data)
     
-    # data['destinations'] = db.get_receipients(db_cursor)
-    data["subject"] = "Melivo Analytics"
-    sender.send_data(data, excel_filename, url)
+    data['destinations'] = db.get_receipients(db_cursor)
+    data["subject"] = "Melivo Analytics - " + data['companyname']
+    data["message"] = "Please find the attached analytics report for " + data['companyname']
+    print(data)
+    sender.send_data(url, data, excel_filename)
     conn.close()
 else:
-    print('Config File not found', path)
+    logging.error("Unable to read configuration file")
+    sys.exit(1)

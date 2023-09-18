@@ -1,20 +1,23 @@
 import json, requests
-
+import logging, os, sys
 
 def send_data(url, data, filename=None):
-    headers = {'Content-Type': 'application/json'}
-    data_json = json.dumps(data)
+    logging.info("Sending data to " + url)
+    script_directory = os.path.dirname(os.path.abspath(sys.argv[0]))
+    filename = script_directory + '/' + filename
     if filename:
         file = open(filename,'rb')
         files = {"file": file}
     else:
         files = None
+    # files = None
     try:
-        response = requests.post(url=url, data=data_json, files=files, headers=headers)
+        response = requests.post(url=url, data=data, files=files)
         if response.status_code == 200:
-            print("Message Sent")
+            logging.info("Sending data successful")
         else:
-            print("Failed to send message")
+            logging.error("Sending data failed: " + str(response.status_code) + " - " + response.text)
+
     except Exception as e:
-        print("Error: ", e)
+        logging.error("Sending data failed: " + str(e))
 

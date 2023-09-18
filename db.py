@@ -1,5 +1,9 @@
+import logging
 
 def get_receipients(db_cursor):
+    logging.info("Getting receipients")
+    db_cursor.execute("ALTER TABLE employees ADD COLUMN IF NOT EXISTS mobile varchar(200);")
+    db_cursor.execute("ALTER TABLE employees ADD COLUMN IF NOT EXISTS email varchar(200);")
     sql = """SELECT 
             CASE WHEN firstname IS NULL THEN '' ELSE firstname END||' '||
             CASE WHEN lastname IS NULL THEN '' ELSE lastname END
@@ -8,17 +12,21 @@ def get_receipients(db_cursor):
     rows = db_cursor.fetchall()
     destinations = []
     for (name,mobile,email) in rows:
-        destinations.append({"name":name, "mobile":mobile, "email":email})
-    return destinations
+        if email:
+            destinations.append(name+"<" +email+">")
+    return  ','.join(destinations)
 
 def get_companydetails(db_cursor):
+    logging.info("Getting company details")
     data = {}
+    db_cursor.execute("ALTER TABLE companydetails ADD COLUMN IF NOT EXISTS company_id varchar(100);")
     db_cursor.execute("SELECT companyname,company_id FROM companydetails")
     rows = db_cursor.fetchone()
     if len(rows) > 0:
         return {'companyname': rows[0], 'company_id': rows[1]}
     
 def get_top_selling_products(db_cursor, from_date, to_date):
+    logging.info("Getting top selling products")
     params = {'from_date': from_date, 'to_date': to_date}
     sql = """select d.productcode,p.description,round(sum(quantity)) from sales s
             join saledetails d on s.saleid=d.saleid
@@ -35,6 +43,7 @@ def get_top_selling_products(db_cursor, from_date, to_date):
     return products
 
 def get_most_profitable_products(db_cursor, from_date, to_date):
+    logging.info("Getting most profitable products")
     params = {'from_date': from_date, 'to_date': to_date}
     sql = """select d.productcode,p.description,round(sum(d.stdprice-d.stdavecostprice),2) from sales s
             join saledetails d on s.saleid=d.saleid
@@ -52,6 +61,7 @@ def get_most_profitable_products(db_cursor, from_date, to_date):
 
 #Sales by Product
 def get_sales_by_product(db_cursor, from_date, to_date):
+    logging.info("Getting sales by product")
     params = {'from_date': from_date, 'to_date': to_date}
     sql = """select CASE WHEN SALES.CUSTOMERID=1 THEN 'CASH SALES' ELSE 'ACCOUNT SALES' END AS SALETYPE,saledetails.productcode,products.description,category,supplier1,location,
             products.categoryid,round(sum(stdprice),2) as turnover,round(sum(stdprice/(1+saledetails.stdvat/100)),2) as totalsales,round(sum(quantity*stdavecostprice),2) as avecogs,
@@ -100,6 +110,7 @@ def get_sales_by_product(db_cursor, from_date, to_date):
 
 #Sales by Day
 def get_sales_by_day(db_cursor, from_date, to_date):
+    logging.info("Getting sales by day")
     params = {'from_date': from_date, 'to_date': to_date}
     sql = """
             select sales.saledate::date,departmentname,location,round(sum(stdprice),2) as turnover,round(sum(stdprice/(1+saledetails.stdvat/100)),2) as totalsales,round(sum(quantity*stdavecostprice),2) as avecogs,
@@ -143,6 +154,7 @@ def get_sales_by_day(db_cursor, from_date, to_date):
 
 #Sales by Month
 def get_sales_by_month(db_cursor, from_date, to_date):
+    logging.info("Getting sales by month")
     params = {'from_date': from_date, 'to_date': to_date}
     sql = """
              select to_char(sales.saledate, 'Month') as month,date_part('year',sales.saledate) as year,departmentname,location,round(sum(stdprice),2) as turnover,round(sum(stdprice/(1+saledetails.stdvat/100)),2) as totalsales,round(sum(quantity*stdavecostprice),2) as avecogs,
@@ -186,6 +198,7 @@ def get_sales_by_month(db_cursor, from_date, to_date):
 
 #STotal Sales
 def get_total_sales_by_currency(db_cursor, from_date, to_date):
+    logging.info("Getting total sales by currency")
     params = {'from_date': from_date, 'to_date': to_date}
     sql = """
             select c.abbrev as currency, sum(CASE WHEN s.currencyid=1 THEN 0 ELSE saletotal  END) +
@@ -208,6 +221,7 @@ def get_total_sales_by_currency(db_cursor, from_date, to_date):
     return sales
 
 def most_popular_categories(db_cursor, from_date, to_date):
+    logging.info("Getting most popular categories")
     params = {'from_date': from_date, 'to_date': to_date}
     sql = """SELECT categories.category, COUNT(*) AS quantity_sold
     FROM categories
@@ -227,6 +241,7 @@ def most_popular_categories(db_cursor, from_date, to_date):
 
 
 def stock_ageing(db_cursor, from_date, to_date):
+    logging.info("Getting stock ageing")
     params = {'from_date': from_date, 'to_date': to_date}
     sql = """SELECT sa.productcode, ROUND(sa.quantity, 0), sa.days, p.description
    FROM stockageing sa
@@ -241,3 +256,19 @@ def stock_ageing(db_cursor, from_date, to_date):
     for (stockageing,quantity,days,description) in rows:
         products.append({"stockageing": stockageing,"quantity": quantity,"days":days,"decription":description})
     return products
+
+
+def get_reordering_info(db_cursor, from_date, to_date):
+    logging.info("Getting reordering info")
+    params = {'from_date': from_date, 'to_date': to_date}
+    sql = """SELECT productcode,description,reorderlevel,round(unitsinstock) as unitsinstock,round(sales_last_30_days(productcode),2) as sales_last_30_days,
+    round(sales_avg_per_month(productcode),2) as sales_avg_per_month,round(sales_last_30_days(productcode)-sales_avg_per_month(productcode),2) as difference 
+    FROM products where reorderlevel>=unitsinstock and sales_avg_per_month(productcode)>0 order by sales_last_30_days(productcode) desc;"""
+
+    db_cursor.execute(sql, params)
+    rows = db_cursor.fetchall()
+    products = []
+    for (productcode,description,reorderlevel,unitsinstock,sales_last_30_days,sales_avg_per_month,difference) in rows:
+        products.append({"productcode": productcode,"description": description,"reorderlevel":reorderlevel,"unitsinstock":unitsinstock,"sales_last_30_days":sales_last_30_days,"sales_avg_per_month":sales_avg_per_month,"difference":difference})
+    return products
+
