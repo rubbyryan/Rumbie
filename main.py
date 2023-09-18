@@ -97,24 +97,55 @@ if db_host and db_port and db_name and db_user and db_pass:
 
     data = db.get_companydetails(db_cursor)
 
+    #Get profitable products
     profitable_products_data = db.get_most_profitable_products(db_cursor, start_date, end_date)
     # Add data to an Excel Sheet
     analytics.data_to_excel_sheet(profitable_products_data, excel_filename, 'Most Profitable Products')
 
+    #Get top selling products
+    top_selling_products_data = db.get_top_selling_products(db_cursor, start_date, end_date)
+    # Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(top_selling_products_data, excel_filename, 'Top Selling Products')
 
-    # top_selling_products_data = db.get_top_selling_products(db_cursor, start_date, end_date)
-    # # Add data to an Excel Sheet
-    # analytics.data_to_excel_sheet(top_selling_products_data, excel_filename, 'Top Selling Products')
-
-    # most_popular_categories_data = db.most_popular_categories(db_cursor, start_date, end_date)
-    # #Add data to an Excel Sheet
-    # analytics.data_to_excel_sheet(most_popular_categories_data, excel_filename, 'Most Popular Categories')
+    #Get most popular product categories
+    most_popular_categories_data = db.most_popular_categories(db_cursor, start_date, end_date)
+    #Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(most_popular_categories_data, excel_filename, 'Most Popular Categories')
     
-    # stock_ageing_data = db.stock_ageing(db_cursor, start_date, end_date)
-    # #Add data to an Excel Sheet
-    # analytics.data_to_excel_sheet(stock_ageing_data, excel_filename, 'Stock Ageing')
-    
+    #Get Stock Aging information
+    stock_ageing_data = db.stock_ageing(db_cursor, start_date, end_date)
+    #Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(stock_ageing_data, excel_filename, 'Stock Ageing')
 
+    #get reordering information
+    reordering_data = db.get_reordering_info(db_cursor, start_date, end_date)
+    #Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(reordering_data, excel_filename, 'Reordering Information')
+
+    #Get Total Sales by Currency
+    total_sales_by_currency = db.get_total_sales_by_currency(db_cursor, start_date, end_date)
+    #Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(total_sales_by_currency, excel_filename, 'Total Sales by Currency')
+    
+    #Get Sales by Month
+    sales_by_month = db.get_sales_by_month(db_cursor, start_date, end_date)
+    #Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(sales_by_month, excel_filename, 'Sales by Month')
+    
+    #Get Sales by Day
+    sales_by_day = db.get_sales_by_day(db_cursor, start_date, end_date)
+    #Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(sales_by_day, excel_filename, 'Sales by Day')
+
+    #Get Sales by Product
+    sales_by_product = db.get_sales_by_product(db_cursor, start_date, end_date)
+    #Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(sales_by_product, excel_filename, 'Sales by Product')
+
+    
+    
+    
+    
     # print(data)
     
     data['destinations'] = db.get_receipients(db_cursor)
