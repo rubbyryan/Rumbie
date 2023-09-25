@@ -160,7 +160,7 @@ if db_host and db_port and db_name and db_user and db_pass:
        <p> Thank you for your continued trust and cooperation.</p>
 
         """
-    sender.send_data(url, data, excel_filename)
+    # sender.send_data(url, data, excel_filename)
     conn.close()
 else:
     logging.error("Unable to read configuration file")

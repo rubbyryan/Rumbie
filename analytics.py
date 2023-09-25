@@ -14,9 +14,6 @@ header_dict = {
 }
 
 column_format = {
-    'departmentname': 'text',
-    'productcode': 'text',
-    'description': 'text',
     'quantity': '#,##0.00',
 }
 
@@ -24,10 +21,14 @@ column_format = {
 def get_header_name(header):
     if header in header_dict.keys():
         return header_dict[header]
+    else:
+        return header.capitalize()
     
 def get_column_format(header):
     if header in column_format.keys():
         return column_format[header]
+    else:
+        return 'General'
 
 
 # Define a helper function to convert column number to letter
@@ -60,22 +61,15 @@ def data_to_excel_sheet(data, filename, sheetname):
         # Write the headers using openpyxl.Worksheet.cell method and bold font
         headers = list(data[0].keys())
         for col, header in enumerate(headers):
-            worksheet.cell(row=1, column=col+1).value = header.capitalize()
+            worksheet.cell(row=1, column=col+1).value = get_header_name(header)
             worksheet.cell(row=1, column=col+1).font = openpyxl.styles.Font(bold=True)
 
         
         # Write the data using openpyxl.Worksheet.cell method
         for row, row_data in enumerate(data):
-            current_column = 0
-            last_row = 0
             for col, key in enumerate(row_data):
                 worksheet.cell(row=row+2, column=col+1).value = row_data[key]
-                # Check if the column value is a number change the cell format to number
-                if isinstance(row_data[key], int) or isinstance(row_data[key], float):
-                    worksheet.cell(row=row+2, column=col+1).number_format = '#,##0.00'
-                current_column = col + 1
-                last_row = row + 2
-
+                worksheet.cell(row=row+2, column=col+1).number_format = get_column_format(key)
             # 
             #Add a column total at the bottom of the column
             for col, header in enumerate(headers):
