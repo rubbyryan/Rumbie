@@ -2,50 +2,68 @@ import db
 import pandas as pd
 import openpyxl
 import logging
+from openpyxl.styles.borders import Border, Side
 
-header_dict = [
-    {'departmentname': 'Department Name', format: 'General', 'totals': True},
-    {'productcode': 'Product Code', format: 'General', 'totals': True},
-    {'description': 'Description', format: 'General', 'totals': True},
-    {'quantity': 'Quantity', format: 'General', 'totals': True},
-    {'unitprice': 'Unit Price', format: 'General', 'totals': True},
-    {'totalprice': 'Total Price', format: 'General', 'totals': True},
-    {'currency': 'Currency', format: 'General', 'totals': True},
-    {'productcode': 'Product Code',  format: 'General', 'totals': True},
-    {'description': ' Product Description',  format: 'General', 'totals': True},
-    {'category': 'Category',  format: 'General', 'totals': True},
-    {'supplier1': 'Supplier 1',  format: 'General', 'totals': True},
-    {'totalsales': 'Total Sales',  format: 'General', 'totals': True},
-    {'avecogs': 'Average Cost',  format: 'General', 'totals': True},
-    {'latestcogs': 'Latest Costs',  format: 'General', 'totals': True},
-    {'highestcogs': 'highestcogs',  format: 'General', 'totals': True},
-    {'gp': 'Gross Profit',  format: '#,##0.00', 'totals': True},
-    {'avgsellingprice': 'avgsellingprice',  format: '#,##0.00', 'totals': True},
-    {'minsellingprice': 'minsellingprice',  format: '#,##0.00', 'totals': True},
-    {'maxsellingprice': 'maxsellingprice',  format: '#,##0.00', 'totals': True},
-    {'markup': 'markup',  format: '#,##0.00', 'totals': True},
-    {'margin': 'margin',  format: '#,##0.00', 'totals': True},
-    {'unitssold': 'unitssold',  format: 'General', 'totals': True},
-    {'individualsales': 'individualsales',  format: '#,##0.00', 'totals': True},
-    {'departmentname': 'departmentname', format: 'General', 'totals': True},
+total_border = Border(
+top=Side(style='thin'),
+bottom=Side(style='double'))
+
+header_dicts = [
+    {'departmentname': 'Department Name', 'format': 'General', 'totals': True},
+    {'productcode': 'Product Code', 'format': 'General', 'totals': True},
+    {'description': 'Description', 'format': 'General', 'totals': True},
+    {'quantity': 'Quantity', 'format': 'General', 'totals': True},
+    {'unitprice': 'Unit Price', 'format': 'General', 'totals': True},
+    {'totalprice': 'Total Price', 'format': 'General', 'totals': True},
+    {'currency': 'Currency', 'format': 'General', 'totals': True},
+    {'productcode': 'Product Code',  'format': 'General', 'totals': True},
+    {'description': ' Product Description',  'format': 'General', 'totals': True},
+    {'category': 'Category',  'format': 'General', 'totals': True},
+    {'supplier1': 'Supplier 1',  'format': 'General', 'totals': True},
+    {'totalsales': 'Total Sales',  'format': 'General', 'totals': True},
+    {'avecogs': 'Average Cost',  'format': 'General', 'totals': True},
+    {'latestcogs': 'Latest Costs',  'format': 'General', 'totals': True},
+    {'highestcogs': 'highestcogs',  'format': 'General', 'totals': True},
+    {'gp': 'Gross Profit',  'format': '#,##0.00', 'totals': True},
+    {'avgsellingprice': 'avgsellingprice',  'format': '#,##0.00', 'totals': True},
+    {'minsellingprice': 'minsellingprice',  'format': '#,##0.00', 'totals': True},
+    {'maxsellingprice': 'maxsellingprice',  'format': '#,##0.00', 'totals': True},
+    {'markup': 'markup',  'format': '#,##0.00', 'totals': True},
+    {'margin': 'margin',  'format': '#,##0.00', 'totals': True},
+    {'unitssold': 'unitssold',  'format': 'General', 'totals': True},
+    {'individualsales': 'individualsales',  'format': '#,##0.00', 'totals': True},
+    {'departmentname': 'departmentname', 'format': 'General', 'totals': True},
 ]
 
 
 
 
 def get_header_name(header):
-    if header in header_dict.keys():
-        return header_dict[header]
-    else:
-        return header.capitalize()
-    
+    h = ''
+    for header_dict in header_dicts:
+        if header in header_dict.keys():
+            h = header_dict[header]
+            break
+    if h == '':
+        h = header
+    return h.capitalize()
+
 def get_column_format(header):
-    if header in column_format.keys():
-        return column_format[header]
-    else:
-        return 'General'
+    f = 'General'  
+    for header_dict in header_dicts:
+        if header in header_dict.keys():
+            f = header_dict['format']
+            break
+    return f
 
-
+def get_column_totals(header):
+    t = False 
+    for header_dict in header_dicts:
+        if header in header_dict.keys():
+            t = header_dict['totals']
+            break
+    return t
+    
 # Define a helper function to convert column number to letter
 def colnum_string(n):
     string = ""
@@ -88,20 +106,27 @@ def data_to_excel_sheet(data, filename, sheetname):
             # 
             #Add a column total at the bottom of the column
             for col, header in enumerate(headers):
-                if isinstance(worksheet.cell(row=len(data)+1, column=col+1).value, int) or isinstance(worksheet.cell(row=len(data)+1, column=col+1).value, float):
+                if col < 1:
+                    worksheet.cell(row=len(data)+2, column=col+1).value = "Total"
+                    worksheet.cell(row=len(data)+2, column=col+1).font = openpyxl.styles.Font(bold=True)
+                    worksheet.cell(row=len(data)+3, column=col+1).value = "Average"
+                    worksheet.cell(row=len(data)+3, column=col+1).font = openpyxl.styles.Font(bold=True)
+                if get_column_totals(header):
                     worksheet.cell(row=len(data)+2, column=col+1).value = f"=SUM({colnum_string(col+1)}2:{colnum_string(col+1)}{len(data)+1})"
                     worksheet.cell(row=len(data)+2, column=col+1).font = openpyxl.styles.Font(bold=True)
                     worksheet.cell(row=len(data)+2, column=col+1).number_format = '#,##0.00'
+                    worksheet.cell(row=len(data)+2, column=col+1).border = total_border
                     worksheet.cell(row=len(data)+3, column=col+1).value = f"=AVERAGE({colnum_string(col+1)}2:{colnum_string(col+1)}{len(data)+1})"
                     worksheet.cell(row=len(data)+3, column=col+1).font = openpyxl.styles.Font(bold=True)
                     worksheet.cell(row=len(data)+3, column=col+1).number_format = '#,##0.00'
+                    worksheet.cell(row=len(data)+3, column=col+1).border = total_border
 
 
         # Format the table using openpyxl.worksheet.table.Table and TableStyleInfo objects
         # Define the table name and range
         table_name = "Table - " + sheetname 
         table_name = table_name.replace(" ", "_")
-        table_range = f"A1:{colnum_string(len(headers))}{len(data)+1}"
+        table_range = f"A1:{colnum_string(len(headers))}{len(data)+3}"
 
         # Create a table object with the name and range
         table = openpyxl.worksheet.table.Table(displayName=table_name, ref=table_range)
@@ -116,10 +141,11 @@ def data_to_excel_sheet(data, filename, sheetname):
         worksheet.add_table(table)
 
         #Resize the columns using openpyxl.worksheet.worksheet.Worksheet.column_dimensions method
-        for col in worksheet.columns:
+        for c, col in enumerate(worksheet.columns):
             max_length = 0
             column = col[0].column_letter
             for cell in col:
+                cell.number_format =  get_column_format(headers[c])
                 try:
                     if len(str(cell.value)) > max_length:
                         max_length = len(str(cell.value))
