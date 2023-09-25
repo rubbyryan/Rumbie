@@ -4,31 +4,44 @@ import openpyxl
 import logging
 
 header_dict = [
-    {'departmentname': 'Department Name', format: 'General', 'totals': True},
-    {'productcode': 'Product Code', format: 'General', 'totals': True},
-    {'description': 'Description', format: 'General', 'totals': True},
-    {'quantity': 'Quantity', format: 'General', 'totals': True},
-    {'unitprice': 'Unit Price', format: 'General', 'totals': True},
-    {'totalprice': 'Total Price', format: 'General', 'totals': True},
-    {'currency': 'Currency', format: 'General', 'totals': True},
-    {'productcode': 'Product Code',  format: 'General', 'totals': True},
-    {'description': ' Product Description',  format: 'General', 'totals': True},
-    {'category': 'Category',  format: 'General', 'totals': True},
-    {'supplier1': 'Supplier 1',  format: 'General', 'totals': True},
-    {'totalsales': 'Total Sales',  format: 'General', 'totals': True},
-    {'avecogs': 'Average Cost',  format: 'General', 'totals': True},
-    {'latestcogs': 'Latest Costs',  format: 'General', 'totals': True},
-    {'highestcogs': 'highestcogs',  format: 'General', 'totals': True},
-    {'gp': 'Gross Profit',  format: '#,##0.00', 'totals': True},
-    {'avgsellingprice': 'avgsellingprice',  format: '#,##0.00', 'totals': True},
-    {'minsellingprice': 'minsellingprice',  format: '#,##0.00', 'totals': True},
-    {'maxsellingprice': 'maxsellingprice',  format: '#,##0.00', 'totals': True},
-    {'markup': 'markup',  format: '#,##0.00', 'totals': True},
-    {'margin': 'margin',  format: '#,##0.00', 'totals': True},
-    {'unitssold': 'unitssold',  format: 'General', 'totals': True},
-    {'individualsales': 'individualsales',  format: '#,##0.00', 'totals': True},
-    {'departmentname': 'departmentname', format: 'General', 'totals': True},
+    {'departmentname': 'Department Name', 'format': 'General', 'totals': True},
+    {'productcode': 'Product Code', 'format': 'General', 'totals': True},
+    {'description': 'Description', 'format': 'General', 'totals': True},
+    {'quantity': 'Quantity', 'format': 'General', 'totals': True},
+    {'unitprice': 'Unit Price', 'format': 'General', 'totals': True},
+    {'totalprice': 'Total Price', 'format': 'General', 'totals': True},
+    {'currency': 'Currency', 'format': 'General', 'totals': True},
+    {'productcode': 'Product Code',  'format': 'General', 'totals': True},
+    {'description': ' Product Description',  'format': 'General', 'totals': True},
+    {'category': 'Category',  'format': 'General', 'totals': True},
+    {'supplier1': 'Supplier 1',  'format': 'General', 'totals': True},
+    {'totalsales': 'Total Sales',  'format': 'General', 'totals': True},
+    {'avecogs': 'Average Cost',  'format': 'General', 'totals': True},
+    {'latestcogs': 'Latest Costs',  'format': 'General', 'totals': True},
+    {'highestcogs': 'highest Costs',  'format': 'General', 'totals': True},
+    {'gp': 'Gross Profit',  'format': '#,##0.00', 'totals': True},
+    {'avgsellingprice': 'Average Selling Price',  'format': '#,##0.00', 'totals': True},
+    {'minsellingprice': 'Minimum Selling Price',  'format': '#,##0.00', 'totals': True},
+    {'maxsellingprice': 'Maximum Selling Price',  'format': '#,##0.00', 'totals': True},
+    {'markup': 'Mark up',  'format': '#,##0.00', 'totals': True},
+    {'margin': 'Margin',  'format': '#,##0.00', 'totals': True},
+    {'unitssold': 'Units Sold',  'format': 'General', 'totals': True},
+    {'individualsales': 'Individual Sales',  'format': '#,##0.00', 'totals': True},
+    {'departmentname': 'Department Name', 'format': 'General', 'totals': True},
+    {'turnover':'Turnover','format':'#,##0.00','totals':True}
+    {'saleaccount':'Sale Account','format':'#,##0.00','totals':True}
+    {'year':'Year','format':'#,##0.00','totals':True}
+    {'month':'Month','format':'#,##0.00','totals':True}
+    {'no_of_sales':'Number of sales','format':'#,##0.00','totals':True}
+    {'currency':'Currency','format':'#,##0.00','totals':True}
+    {'days':'Days','format':'#,##0.00','totals':True}
+    {'reorderlevel':'Re-Order-Level','format':'#,##0.00','totals':True}
+    {'unitsinstock':'Units in stock','format':'#,##0.00','totals':True}
+
+
+
 ]
+
 
 
 
