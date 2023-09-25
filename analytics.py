@@ -11,6 +11,24 @@ header_dict = {
     'unitprice': 'Unit Price',
     'totalprice': 'Total Price',
     'currency': 'Currency',
+    'productcode': 'Product Code', 
+    'description': ' Product Description', 
+    'category': 'Category', 
+    'supplier1': 'Supplier 1', 
+    'totalsales': 'Total Sales', 
+    'avecogs': 'Average Cost', 
+    'latestcogs': 'Latest Costs', 
+    'highestcogs': 'highestcogs', 
+    'gp': 'Gross Profit', 
+    "avgsellingprice": "avgsellingprice", 
+    "minsellingprice": "minsellingprice", 
+    "maxsellingprice": "maxsellingprice", 
+    "markup": "markup", 
+    "margin": "margin", 
+    "unitssold": "unitssold", 
+    "individualsales": "individualsales", 
+    "departmentname": "departmentname"
+
 }
 
 column_format = {
