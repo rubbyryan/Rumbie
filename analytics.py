@@ -3,37 +3,34 @@ import pandas as pd
 import openpyxl
 import logging
 
-header_dict = {
-    'departmentname': 'Department Name',
-    'productcode': 'Product Code',
-    'description': 'Description',
-    'quantity': 'Quantity',
-    'unitprice': 'Unit Price',
-    'totalprice': 'Total Price',
-    'currency': 'Currency',
-    'productcode': 'Product Code', 
-    'description': ' Product Description', 
-    'category': 'Category', 
-    'supplier1': 'Supplier 1', 
-    'totalsales': 'Total Sales', 
-    'avecogs': 'Average Cost', 
-    'latestcogs': 'Latest Costs', 
-    'highestcogs': 'highestcogs', 
-    'gp': 'Gross Profit', 
-    "avgsellingprice": "avgsellingprice", 
-    "minsellingprice": "minsellingprice", 
-    "maxsellingprice": "maxsellingprice", 
-    "markup": "markup", 
-    "margin": "margin", 
-    "unitssold": "unitssold", 
-    "individualsales": "individualsales", 
-    "departmentname": "departmentname"
+header_dict = [
+    {'departmentname': 'Department Name', format: 'General', 'totals': True},
+    {'productcode': 'Product Code', format: 'General', 'totals': True},
+    {'description': 'Description', format: 'General', 'totals': True},
+    {'quantity': 'Quantity', format: 'General', 'totals': True},
+    {'unitprice': 'Unit Price', format: 'General', 'totals': True},
+    {'totalprice': 'Total Price', format: 'General', 'totals': True},
+    {'currency': 'Currency', format: 'General', 'totals': True},
+    {'productcode': 'Product Code',  format: 'General', 'totals': True},
+    {'description': ' Product Description',  format: 'General', 'totals': True},
+    {'category': 'Category',  format: 'General', 'totals': True},
+    {'supplier1': 'Supplier 1',  format: 'General', 'totals': True},
+    {'totalsales': 'Total Sales',  format: 'General', 'totals': True},
+    {'avecogs': 'Average Cost',  format: 'General', 'totals': True},
+    {'latestcogs': 'Latest Costs',  format: 'General', 'totals': True},
+    {'highestcogs': 'highestcogs',  format: 'General', 'totals': True},
+    {'gp': 'Gross Profit',  format: '#,##0.00', 'totals': True},
+    {'avgsellingprice': 'avgsellingprice',  format: '#,##0.00', 'totals': True},
+    {'minsellingprice': 'minsellingprice',  format: '#,##0.00', 'totals': True},
+    {'maxsellingprice': 'maxsellingprice',  format: '#,##0.00', 'totals': True},
+    {'markup': 'markup',  format: '#,##0.00', 'totals': True},
+    {'margin': 'margin',  format: '#,##0.00', 'totals': True},
+    {'unitssold': 'unitssold',  format: 'General', 'totals': True},
+    {'individualsales': 'individualsales',  format: '#,##0.00', 'totals': True},
+    {'departmentname': 'departmentname', format: 'General', 'totals': True},
+]
 
-}
 
-column_format = {
-    'quantity': '#,##0.00',
-}
 
 
 def get_header_name(header):
