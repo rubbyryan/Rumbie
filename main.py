@@ -17,9 +17,9 @@ if os.name == "nt":
 config = configparser.ConfigParser()
 
 db_cursor = None
-excel_filename = 'sales.xlsx'
-start_date = '2022-06-01'
-end_date = '2022-07-01'
+excel_filename = 'sales2.xlsx'
+start_date = '2023-06-01'
+end_date = '2023-07-01'
 db_name = None
 db_host = None
 db_port = None

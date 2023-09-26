@@ -41,6 +41,7 @@ header_dicts = [
     {'days':'Days','format':'#,##0','totals':False},
     {'reorderlevel':'Re-Order-Level','format':'#,##0','totals':False},
     {'unitsinstock':'Units in stock','format':'#,##0','totals':False},
+    {'saledate':'Saledate','format':'DD-MM-YYYY','totals':False},
 ]
 
 
@@ -111,21 +112,21 @@ def data_to_excel_sheet(data, filename, sheetname):
                 worksheet.cell(row=row+2, column=col+1).number_format = get_column_format(key)
             # 
             #Add a column total at the bottom of the column
-            for col, header in enumerate(headers):
-                if col < 1:
-                    worksheet.cell(row=len(data)+2, column=col+1).value = "Total"
-                    worksheet.cell(row=len(data)+2, column=col+1).font = openpyxl.styles.Font(bold=True)
-                    worksheet.cell(row=len(data)+3, column=col+1).value = "Average"
-                    worksheet.cell(row=len(data)+3, column=col+1).font = openpyxl.styles.Font(bold=True)
-                if get_column_totals(header):
-                    worksheet.cell(row=len(data)+2, column=col+1).value = f"=SUM({colnum_string(col+1)}2:{colnum_string(col+1)}{len(data)+1})"
-                    worksheet.cell(row=len(data)+2, column=col+1).font = openpyxl.styles.Font(bold=True)
-                    worksheet.cell(row=len(data)+2, column=col+1).number_format = '#,##0.00'
-                    worksheet.cell(row=len(data)+2, column=col+1).border = total_border
-                    worksheet.cell(row=len(data)+3, column=col+1).value = f"=AVERAGE({colnum_string(col+1)}2:{colnum_string(col+1)}{len(data)+1})"
-                    worksheet.cell(row=len(data)+3, column=col+1).font = openpyxl.styles.Font(bold=True)
-                    worksheet.cell(row=len(data)+3, column=col+1).number_format = '#,##0.00'
-                    worksheet.cell(row=len(data)+3, column=col+1).border = total_border
+            # for col, header in enumerate(headers):
+            #     if col < 1:
+            #         worksheet.cell(row=len(data)+2, column=col+1).value = "Total"
+            #         worksheet.cell(row=len(data)+2, column=col+1).font = openpyxl.styles.Font(bold=True)
+            #         worksheet.cell(row=len(data)+3, column=col+1).value = "Average"
+            #         worksheet.cell(row=len(data)+3, column=col+1).font = openpyxl.styles.Font(bold=True)
+            #     if get_column_totals(header):
+            #         worksheet.cell(row=len(data)+2, column=col+1).value = f"=SUM({colnum_string(col+1)}2:{colnum_string(col+1)}{len(data)+1})"
+            #         worksheet.cell(row=len(data)+2, column=col+1).font = openpyxl.styles.Font(bold=True)
+            #         worksheet.cell(row=len(data)+2, column=col+1).number_format = '#,##0.00'
+            #         worksheet.cell(row=len(data)+2, column=col+1).border = total_border
+            #         worksheet.cell(row=len(data)+3, column=col+1).value = f"=AVERAGE({colnum_string(col+1)}2:{colnum_string(col+1)}{len(data)+1})"
+            #         worksheet.cell(row=len(data)+3, column=col+1).font = openpyxl.styles.Font(bold=True)
+            #         worksheet.cell(row=len(data)+3, column=col+1).number_format = '#,##0.00'
+            #         worksheet.cell(row=len(data)+3, column=col+1).border = total_border
 
 
         # Format the table using openpyxl.worksheet.table.Table and TableStyleInfo objects

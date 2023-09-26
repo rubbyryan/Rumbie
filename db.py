@@ -111,7 +111,7 @@ def get_sales_by_day(db_cursor, from_date, to_date):
     logging.info("Getting sales by day")
     params = {'from_date': from_date, 'to_date': to_date}
     sql = """
-            select sales.saledate::date,departmentname,round(sum(stdprice),2) as turnover,round(sum(stdprice/(1+saledetails.stdvat/100)),2) as totalsales,round(sum(quantity*stdavecostprice),2) as avecogs,
+            select sales.saledate::date,round(sum(stdprice),2) as turnover,round(sum(stdprice/(1+saledetails.stdvat/100)),2) as totalsales,round(sum(quantity*stdavecostprice),2) as avecogs,
             round(sum(quantity*stdlatecostprice),2) as latestcogs,round(sum(quantity*stdhicostprice),2) as highestcogs,
             round(sum(stdprice/(1+saledetails.stdvat/100))-sum(quantity*stdavecostprice),2)  as gp,round(avg(saledetails.stdunitprice),2) as avgsellingprice,
             round(min(saledetails.stdunitprice),2) as minsellingprice,round(max(saledetails.stdunitprice),2) as maxsellingprice, round(CASE WHEN sum(quantity*stdavecostprice)=0 THEN NULL ELSE (sum(stdprice/(1+saledetails.stdvat/100))-sum(quantity*stdavecostprice))/sum(quantity*stdavecostprice)*100 END,2) as markup,
@@ -119,19 +119,16 @@ def get_sales_by_day(db_cursor, from_date, to_date):
             round(sum(quantity),2) as unitssold,count(saledetails.saleid) as salecount
             from saledetails
             join products on saledetails.productcode=products.productcode
-            left outer join categories on categories.categoryid=products.categoryid
             join sales on sales.saleid=saledetails.saleid
-            join departments on departments.departmentid=saledetails.departmentid
             where sales.saledate>=%(from_date)s and sales.saledate<=%(to_date)s
-            and quantity<>0 and stdprice<>0 and salestate='complete' group by sales.saledate::date,departmentname  having sum(stdprice)<>0 
-            order by saledate
+            and quantity<>0 and stdprice<>0 and salestate='complete' group by sales.saledate::date  having sum(stdprice)<>0 
+            order by saledate desc
         """
     db_cursor.execute(sql, params)
     rows = db_cursor.fetchall()
     sales = []
-    for (saledate,departmentname,turnover,totalsales,avecogs,latestcogs,highestcogs,gp,avgsellingprice,minsellingprice,maxsellingprice,markup,margin,unitssold,salecount) in rows:
+    for (saledate,turnover,totalsales,avecogs,latestcogs,highestcogs,gp,avgsellingprice,minsellingprice,maxsellingprice,markup,margin,unitssold,salecount) in rows:
         sales.append({"saledate": saledate,
-                        "departmentname": departmentname,
                         "turnover": turnover,
                         "totalsales": totalsales,
                         "avecogs": avecogs,
@@ -153,7 +150,7 @@ def get_sales_by_month(db_cursor, from_date, to_date):
     logging.info("Getting sales by month")
     params = {'from_date': from_date, 'to_date': to_date}
     sql = """
-             select to_char(sales.saledate, 'Month') as month,date_part('year',sales.saledate) as year,departmentname,round(sum(stdprice),2) as turnover,round(sum(stdprice/(1+saledetails.stdvat/100)),2) as totalsales,round(sum(quantity*stdavecostprice),2) as avecogs,
+             select to_char(sales.saledate, 'Month') as month,date_part('year',sales.saledate) as year,round(sum(stdprice),2) as turnover,round(sum(stdprice/(1+saledetails.stdvat/100)),2) as totalsales,round(sum(quantity*stdavecostprice),2) as avecogs,
             round(sum(quantity*stdlatecostprice),2) as latestcogs,round(sum(quantity*stdhicostprice),2) as highestcogs,
             round(sum(stdprice/(1+saledetails.stdvat/100))-sum(quantity*stdavecostprice),2)  as gp,round(avg(saledetails.stdunitprice),2) as avgsellingprice,
             round(min(saledetails.stdunitprice),2) as minsellingprice,round(max(saledetails.stdunitprice),2) as maxsellingprice, round(CASE WHEN sum(quantity*stdavecostprice)=0 THEN NULL ELSE (sum(stdprice/(1+saledetails.stdvat/100))-sum(quantity*stdavecostprice))/sum(quantity*stdavecostprice)*100 END,2) as markup,
@@ -163,18 +160,16 @@ def get_sales_by_month(db_cursor, from_date, to_date):
             join products on saledetails.productcode=products.productcode
             left outer join categories on categories.categoryid=products.categoryid
             join sales on sales.saleid=saledetails.saleid
-            join departments on departments.departmentid=saledetails.departmentid
             WHERE sales.saledate>=(%(to_date)s::date-interval '12 months') and sales.saledate<=%(to_date)s
-            and quantity<>0 and stdprice<>0 and salestate='complete' group by to_char(sales.saledate, 'Month'),date_part('month',sales.saledate),date_part('year',sales.saledate),departmentname  having sum(stdprice)<>0 
-            order by date_part('year',sales.saledate),date_part('month',sales.saledate)
+            and quantity<>0 and stdprice<>0 and salestate='complete' group by to_char(sales.saledate, 'Month'),date_part('month',sales.saledate),date_part('year',sales.saledate)  having sum(stdprice)<>0 
+            order by date_part('year',sales.saledate) desc,date_part('month',sales.saledate) desc
         """
     db_cursor.execute(sql, params)
     rows = db_cursor.fetchall()
     sales = []
-    for (month,year,departmentname,turnover,totalsales,avecogs,latestcogs,highestcogs,gp,avgsellingprice,minsellingprice,maxsellingprice,markup,margin,unitssold,salecount) in rows:
+    for (month,year,turnover,totalsales,avecogs,latestcogs,highestcogs,gp,avgsellingprice,minsellingprice,maxsellingprice,markup,margin,unitssold,salecount) in rows:
         sales.append({"month": month,
                         "year": year,
-                        "departmentname": departmentname,
                         "turnover": turnover,
                         "totalsales": totalsales,
                         "avecogs": avecogs,
