@@ -160,11 +160,15 @@ if db_host and db_port and db_name and db_user and db_pass:
     data["message"] = """
            <p> Dear Sir/ Madam,</p>
 
-        <p> We are delighted to present to you the sales analytics report for your shop's performance in the last period. The report contains valuable insights and recommendations on how to increase your shop's sales, profit, and customer loyalty.</p>
+        <p> We are delighted to present to you the sales analytics report for your shop's performance in the last period. The report contains valuable insights which we believe you'll find informative.</p>
 
        <p> Please find the attached report in Excel format. I hope you find it useful and informative. If you have any questions or feedback, please do not hesitate to contact us. </p>
 
        <p> Thank you for your continued trust and cooperation.</p>
+
+       <p> Yours sincerely,</p>
+
+      <p> Melivo Analytics Team</p>
 
         """
     sender.send_data(url, data, excel_filename)
