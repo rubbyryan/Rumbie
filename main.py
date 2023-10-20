@@ -5,6 +5,7 @@ import sender
 import db
 import os
 import logging
+import datetime
 logging.basicConfig(format='%(asctime)s,%(msecs)03d %(levelname)-8s [%(filename)s:%(lineno)d] %(message)s',
     datefmt='%Y-%m-%d:%H:%M:%S',
     level=logging.DEBUG)
@@ -18,8 +19,12 @@ config = configparser.ConfigParser()
 
 db_cursor = None
 excel_filename = 'sales2.xlsx'
-start_date = '2023-06-01'
-end_date = '2023-07-01'
+start_date = '2023-01-01'
+end_date = datetime.datetime.now().strftime('%Y-%m-%d')
+currencyid = 1
+
+# subtract 3 months from end date as isodate string
+start_date = (datetime.datetime.strptime(end_date, '%Y-%m-%d') - datetime.timedelta(days=90)).strftime('%Y-%m-%d')
 db_name = None
 db_host = None
 db_port = None
@@ -73,6 +78,9 @@ elif os.path.isfile(path):
     db_name = config.get('database', 'dbname')
     db_user = config.get('database', 'user')
     db_pass = config.get('database', 'password')
+    currencyid = int(config.get('database', 'currencyid'))
+    if not currencyid:
+        currencyid = 1
 
     url = config.get('url','url')
 
@@ -95,59 +103,58 @@ if db_host and db_port and db_name and db_user and db_pass:
         print(e)
         sys.exit(1)
 
-    data = db.get_companydetails(db_cursor)
-
     #Get profitable products
-    profitable_products_data = db.get_most_profitable_products(db_cursor, start_date, end_date)
+    profitable_products_data = db.get_most_profitable_products(db_cursor, start_date, end_date, currencyid)
     # Add data to an Excel Sheet
     analytics.data_to_excel_sheet(profitable_products_data, excel_filename, 'Most Profitable Products')
 
     #Get top selling products
-    top_selling_products_data = db.get_top_selling_products(db_cursor, start_date, end_date)
+    top_selling_products_data = db.get_top_selling_products(db_cursor, start_date, end_date, currencyid)
     # Add data to an Excel Sheet
     analytics.data_to_excel_sheet(top_selling_products_data, excel_filename, 'Top Selling Products')
 
     #Get most popular product categories
-    most_popular_categories_data = db.most_popular_categories(db_cursor, start_date, end_date)
+    most_popular_categories_data = db.most_popular_categories(db_cursor, start_date, end_date, currencyid)
     #Add data to an Excel Sheet
     analytics.data_to_excel_sheet(most_popular_categories_data, excel_filename, 'Most Popular Categories')
     
     #Get Stock Aging information
-    stock_ageing_data = db.stock_ageing(db_cursor, start_date, end_date)
+    stock_ageing_data = db.stock_ageing(db_cursor, start_date, end_date, currencyid)
     #Add data to an Excel Sheet
     analytics.data_to_excel_sheet(stock_ageing_data, excel_filename, 'Stock Ageing')
 
     #get reordering information
-    reordering_data = db.get_reordering_info(db_cursor, start_date, end_date)
+    reordering_data = db.get_reordering_info(db_cursor, start_date, end_date, currencyid)
     #Add data to an Excel Sheet
     analytics.data_to_excel_sheet(reordering_data, excel_filename, 'Reordering Information')
 
     #Get Total Sales by Currency
-    total_sales_by_currency = db.get_total_sales_by_currency(db_cursor, start_date, end_date)
+    total_sales_by_currency = db.get_total_sales_by_currency(db_cursor, start_date, end_date, currencyid)
     #Add data to an Excel Sheet
     analytics.data_to_excel_sheet(total_sales_by_currency, excel_filename, 'Total Sales by Currency')
     
     #Get Sales by Month
-    sales_by_month = db.get_sales_by_month(db_cursor, start_date, end_date)
+    sales_by_month = db.get_sales_by_month(db_cursor, start_date, end_date, currencyid)
     #Add data to an Excel Sheet
     analytics.data_to_excel_sheet(sales_by_month, excel_filename, 'Sales by Month')
     
     #Get Sales by Day
-    sales_by_day = db.get_sales_by_day(db_cursor, start_date, end_date)
+    sales_by_day = db.get_sales_by_day(db_cursor, start_date, end_date, currencyid)
     #Add data to an Excel Sheet
     analytics.data_to_excel_sheet(sales_by_day, excel_filename, 'Sales by Day')
 
     #Get Sales by Product
-    sales_by_product = db.get_sales_by_product(db_cursor, start_date, end_date)
+    sales_by_product = db.get_sales_by_product(db_cursor, start_date, end_date, currencyid)
     #Add data to an Excel Sheet
     analytics.data_to_excel_sheet(sales_by_product, excel_filename, 'Sales by Product')
 
-    
-    
-    
-    
+    co_data = db.get_companydetails(db_cursor)
+    co_data['start_date'] = start_date
+    co_data['end_date'] = end_date
+    analytics.data_to_excel_sheet([co_data], excel_filename, 'Company Details')
+
     # print(data)
-    
+    data = db.get_companydetails(db_cursor)
     data['destinations'] = db.get_receipients(db_cursor)
     data["subject"] = "Melivo Analytics - " + data['companyname']
     data["message"] = """
@@ -160,7 +167,7 @@ if db_host and db_port and db_name and db_user and db_pass:
        <p> Thank you for your continued trust and cooperation.</p>
 
         """
-    # sender.send_data(url, data, excel_filename)
+    sender.send_data(url, data, excel_filename)
     conn.close()
 else:
     logging.error("Unable to read configuration file")

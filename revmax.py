@@ -6,7 +6,7 @@ from RevmaxAPI import Revmaxlib
 import configparser, sys, getopt, os.path, psycopg2, psycopg2.extras
 import os
 import logging
-import time
+import time, xmltodict
 logging.basicConfig(format='%(asctime)s,%(msecs)03d %(levelname)-8s [%(filename)s:%(lineno)d] %(message)s',
     datefmt='%Y-%m-%d:%H:%M:%S',
     level=logging.DEBUG)
@@ -175,6 +175,9 @@ if db_host and db_port and db_name and db_user:
                 CASHIER, INVOICECOMMENT, ITEMSXML, CurrenciesXML)
 
                 print(revresponse)
+                #Convert xml response to dict
+                res = xmltodict.parse(revresponse)
+
             except psycopg2.Error as e:
                 logging.error("Unable to process sale: " + str(saleid))
                 print(e)
