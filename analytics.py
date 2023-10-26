@@ -42,6 +42,16 @@ header_dicts = [
     {'reorderlevel':'Re-Order-Level','format':'#,##0','totals':False},
     {'unitsinstock':'Units in stock','format':'#,##0','totals':False},
     {'saledate':'Saledate','format':'DD-MM-YYYY','totals':False},
+    {'fullname':'Full Name','format':'General','totals':False},
+    {'sessionid':'Session/Shift No.','format':'General','totals':False},
+    {'starttime':'Start Time','format':'DD-MM-YYYY HH:MM:SS','totals':False},
+    {'endtime':'End Time','format':'DD-MM-YYYY HH:MM:SS','totals':False},
+    {'method': 'Payment Method', 'format': 'General', 'totals': False},
+    {'abbrev': 'Currency', 'format': 'General', 'totals': False},
+    {'sysamount': 'System Amount', 'format': '#,##0.00', 'totals': True},
+    {'cashieramount': 'Cashier Amount', 'format': '#,##0.00', 'totals': True},
+    {'varamount': 'Variance', 'format': '#,##0.00', 'totals': True},
+    {'date':'Date','format':'DD-MM-YYYY','totals':False},
 ]
 
 

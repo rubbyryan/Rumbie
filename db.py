@@ -285,6 +285,37 @@ def get_reordering_info(db_cursor, from_date, to_date, currencyid):
         products.append({"productcode": productcode,"description": description,"reorderlevel":reorderlevel,"unitsinstock":unitsinstock,"sales_last_30_days":sales_last_30_days,"sales_avg_per_month":sales_avg_per_month,"difference":difference})
     return products
 
+def get_session_summary(db_cursor, from_date, to_date, currencyid):
+    logging.info("Getting session summary")
+    params = {'from_date': from_date, 'to_date': to_date}
+    ini_sql = "select initiatecashup(sessionid) from sessionstable where endtime is null"
+    db_cursor.execute(ini_sql)
+    sql = """select o.firstname||' '||o.lastname as fullname,s.sessionid,s.starttime::date as date,s.starttime,s.endtime,pm.method,c.abbrev,
+            cu.sysamount, cu.cashieramount, cu.varamount, cu.currencyid from sessionstable s
+            join cashup cu on s.sessionid=cu.sessionid
+            join operators o on o.operatorid=cu.operatorid
+            join paymentmethods pm on pm.id=cu.paymentmethodid
+            join currencies c on c.currencyid=cu.currencyid
+            order by  s.endtime desc limit 1000"""
+    db_cursor.execute(sql, params)
+    rows = db_cursor.fetchall()
+    sessions = []
+    for (fullname,sessionid,date,starttime,endtime,method,abbrev,sysamount,cashieramount,varamount,currencyid) in rows:
+        sessions.append({"fullname": fullname,
+                        "sessionid": sessionid,
+                        "date": date,
+                        "starttime": starttime,
+                        "endtime": endtime,
+                        "method": method,
+                        "abbrev": abbrev,
+                        "sysamount": sysamount,
+                        "cashieramount": cashieramount,
+                        "varamount": varamount,
+                        "currencyid": currencyid})
+    return sessions
+
+
+
 #Get any table as a list of dictionaries
 def get_table(db_cursor, table_name, where_clause=None, params=None):
     logging.info("Getting table " + table_name)

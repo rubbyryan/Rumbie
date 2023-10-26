@@ -148,6 +148,11 @@ if db_host and db_port and db_name and db_user and db_pass:
     #Add data to an Excel Sheet
     analytics.data_to_excel_sheet(sales_by_product, excel_filename, 'Sales by Product')
 
+    #Get Sessions Summary
+    sessions_summary = db.get_session_summary(db_cursor, start_date, end_date, currencyid)
+    #Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(sessions_summary, excel_filename, 'Sessions Summary')
+
     co_data = db.get_companydetails(db_cursor)
     co_data['start_date'] = start_date
     co_data['end_date'] = end_date
