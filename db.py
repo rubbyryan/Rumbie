@@ -296,7 +296,7 @@ def get_session_summary(db_cursor, from_date, to_date, currencyid):
             join operators o on o.operatorid=cu.operatorid
             join paymentmethods pm on pm.id=cu.paymentmethodid
             join currencies c on c.currencyid=cu.currencyid
-            order by  s.endtime desc limit 1000"""
+            order by  s.starttime::date desc,o.firstname||' '||o.lastname ,c.abbrev  limit 1000"""
     db_cursor.execute(sql, params)
     rows = db_cursor.fetchall()
     sessions = []

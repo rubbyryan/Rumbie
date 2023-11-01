@@ -7,6 +7,10 @@ from openpyxl.styles.borders import Border, Side
 total_border = Border(
 top=Side(style='thin'),
 bottom=Side(style='double'))
+thin_border = Border(top=Side(style='thin'),
+                     left=Side(style='thin'),
+                     right=Side(style='thin'),
+                     bottom=Side(style='thin'))
 
 header_dicts = [
     {'departmentname': 'Department Name', 'format': 'General', 'totals': False},
@@ -173,4 +177,102 @@ def data_to_excel_sheet(data, filename, sheetname):
 
     # Save the excel file using openpyxl.Workbook.save method
     workbook.save(filename) 
+
+
+def session_summary_data_to_excel_sheet(data, filename, sheetname):
+    logging.info("Adding data to excel sheet - " + sheetname)
+    # Load or create the excel file using openpyxl.load_workbook or openpyxl.Workbook method
+    try:
+        workbook = openpyxl.load_workbook(filename)
+    except FileNotFoundError:
+        workbook = openpyxl.Workbook()
+
+    #Get the sheet using openpyxl.Workbook.create_sheet or openpyxl.Workbook.get_sheet_by_name method
+    if sheetname in workbook.sheetnames:
+        worksheet = workbook.get_sheet_by_name(sheetname)
+        #Delete the sheet
+        workbook.remove_sheet(worksheet)
+    #Create a new sheet
+    worksheet = workbook.create_sheet(sheetname)
+
+    if len(data) == 0:
+        logging.info("No data to add to excel sheet - " + sheetname)
+    else:
+        # Write the headers using openpyxl.Worksheet.cell method and bold font
+        headers = list(data[0].keys())
+        for col, header in enumerate(headers):
+            worksheet.cell(row=1, column=col+1).value = get_header_name(header)
+            worksheet.cell(row=1, column=col+1).font = openpyxl.styles.Font(bold=True)
+
+        #Set Column Widths
+        worksheet.column_dimensions['A'].width = 2.5
+        worksheet.column_dimensions['B'].width = 2.5
+        worksheet.column_dimensions['C'].width = 12
+        worksheet.column_dimensions['D'].width = 18
+        worksheet.column_dimensions['E'].width = 18
+        worksheet.column_dimensions['F'].width = 20
+        worksheet.column_dimensions['G'].width = 8.7
+        worksheet.column_dimensions['H'].width = 14
+        worksheet.column_dimensions['I'].width = 14
+        worksheet.column_dimensions['J'].width = 14
+
+        # Merge the first 3 columns
+        worksheet.merge_cells(start_row=1, start_column=1, end_row=1, end_column=3)
+        prev_date = ''
+        fullname = ''
+        currency = ''
+        sysamnt = {}
+        cashieramnt = {}
+        varamnt = {}
+        last_row = 0
+        for row, row_data in enumerate(data):
+            if row == 0:
+                last_row = last_row +2
+            else:
+                last_row = last_row +1
+            group_changed = False
+            if prev_date != row_data['date']:
+                worksheet.merge_cells(start_row=last_row, start_column=1, end_row=last_row, end_column=9)
+                worksheet.cell(row=last_row, column=1).value = row_data['date']
+                worksheet.cell(row=last_row, column=1).font = openpyxl.styles.Font(bold=True)
+                #Left align the date
+                worksheet.cell(row=last_row, column=1).alignment = openpyxl.styles.Alignment(horizontal='left')
+                worksheet.cell(row=last_row, column=1).number_format = 'DD-MM-YYYY'                
+                prev_date = row_data['date']
+                group_changed = True
+                last_row = last_row+1
+                # print('last+row', last_row)
+            if fullname != row_data['fullname'] or group_changed:
+                # print('fullname', fullname)
+                # last_row = last_row+1
+                # worksheet.merge_cells(start_row=last_row, start_column=1, end_row=last_row, end_column=9)
+                worksheet.cell(row=last_row, column=2).value = row_data['fullname']
+                worksheet.cell(row=last_row, column=2).font = openpyxl.styles.Font(bold=True)
+                fullname = row_data['fullname']
+                last_row = last_row+1
+                group_changed = True
+
+            worksheet.cell(row=last_row, column=3).value = row_data['sessionid']
+            worksheet.cell(row=last_row, column=4).value = row_data['starttime']
+            worksheet.cell(row=last_row, column=5).value = row_data['endtime']
+            worksheet.cell(row=last_row, column=6).value = row_data['method']
+            worksheet.cell(row=last_row, column=7).value = row_data['abbrev']
+            worksheet.cell(row=last_row, column=8).value = row_data['sysamount']
+            worksheet.cell(row=last_row, column=8).number_format = '#,##0.00'
+            worksheet.cell(row=last_row, column=9).value = row_data['cashieramount']
+            worksheet.cell(row=last_row, column=9).number_format = '#,##0.00'
+            worksheet.cell(row=last_row, column=10).value = row_data['varamount']
+            worksheet.cell(row=last_row, column=10).number_format = '#,##0.00'
+
+            for c in range(3,11):
+                worksheet.cell(row=last_row, column=c).border = thin_border
+
+            
+            # last_row = last_row+1
+
+    # Save the excel file using openpyxl.Workbook.save method
+    workbook.save(filename)
+
+        
+
 
