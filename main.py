@@ -23,6 +23,7 @@ excel_filename = 'sales2.xlsx'
 start_date = '2023-01-01'
 end_date = datetime.datetime.now().strftime('%Y-%m-%d')
 currencyid = 1
+reg_key_found = False
 
 # subtract 3 months from end date as isodate string
 start_date = (datetime.datetime.strptime(end_date, '%Y-%m-%d') - datetime.timedelta(days=90)).strftime('%Y-%m-%d')
@@ -66,13 +67,14 @@ if os.name == "nt":
         db_port = winreg.QueryValueEx(reg_key, "dbPort")[0]
         db_user = winreg.QueryValueEx(reg_key, "dbUser")[0]
         db_pass = 'pg554dm1n@Melivo.com001'
-
+        currencyid = winreg.QueryValueEx(reg_key, "currencyid")[0] or 1
+        reg_key_found = True
 		# Close the registry key using winreg.CloseKey method
         winreg.CloseKey(reg_key)
     except FileNotFoundError:
         print("The registry key does not exist.")
 
-elif os.path.isfile(path):
+if os.path.isfile(path) and not reg_key_found:
     logging.info("Reading configuration file")
     config.read(path)
 
