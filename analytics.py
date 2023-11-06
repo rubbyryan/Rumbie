@@ -3,6 +3,7 @@ import pandas as pd
 import openpyxl
 import logging
 from openpyxl.styles.borders import Border, Side
+import random, string
 
 total_border = Border(
 top=Side(style='thin'),
@@ -272,6 +273,99 @@ def session_summary_data_to_excel_sheet(data, filename, sheetname):
 
     # Save the excel file using openpyxl.Workbook.save method
     workbook.save(filename)
+
+
+
+def data_to_excel_dashboard(data, filename, start_row, start_col):
+    sheetname = 'DASHBOARD'
+    logging.info("Adding data to excel sheet - " + sheetname)
+    # Load or create the excel file using openpyxl.load_workbook or openpyxl.Workbook method
+    try:
+        workbook = openpyxl.load_workbook(filename)
+    except FileNotFoundError:
+        workbook = openpyxl.Workbook()
+
+    #Get the sheet using openpyxl.Workbook.create_sheet or openpyxl.Workbook.get_sheet_by_name method
+    if sheetname in workbook.sheetnames:
+        worksheet = workbook.get_sheet_by_name(sheetname)
+        #Delete the sheet
+    else:
+        #Create a new sheet
+        worksheet = workbook.create_sheet(sheetname)
+
+    if len(data) == 0:
+        logging.info("No data to add to excel sheet - " + sheetname)
+    else:
+        # Write the headers using openpyxl.Worksheet.cell method and bold font
+        headers = list(data[0].keys())
+        for col, header in enumerate(headers):
+            worksheet.cell(row=start_row, column=col+start_col).value = get_header_name(header).upper()
+            worksheet.cell(row=start_row, column=col+start_col).font = openpyxl.styles.Font(bold=True)
+
+        
+        # Write the data using openpyxl.Worksheet.cell method
+        for row, row_data in enumerate(data):
+            for col, key in enumerate(row_data):
+                worksheet.cell(row=row+start_row+1, column=col+start_col).value = row_data[key]
+                worksheet.cell(row=row+start_row+1, column=col+start_col).number_format = '#,##0.00'
+            # 
+            #Add a column total at the bottom of the column
+            for col, header in enumerate(headers):
+                if col < 1:
+                    worksheet.cell(row=len(data)+start_row+1, column=col+start_col).value = "Total"
+                    worksheet.cell(row=len(data)+start_row+1, column=col+start_col).font = openpyxl.styles.Font(bold=True)
+                    worksheet.cell(row=len(data)+start_row+2, column=col+start_col).value = "Average"
+                    worksheet.cell(row=len(data)+start_row+2, column=col+start_col).font = openpyxl.styles.Font(bold=True)
+                else:
+                    worksheet.cell(row=len(data)+start_row+1, column=col+start_col).value = f"=SUM({colnum_string(col+start_col)}{start_row+1}:{colnum_string(col+start_col)}{len(data)+start_row})"
+                    worksheet.cell(row=len(data)+start_row+1, column=col+start_col).font = openpyxl.styles.Font(bold=True)
+                    worksheet.cell(row=len(data)+start_row+1, column=col+start_col).number_format = '#,##0.00'
+                    worksheet.cell(row=len(data)+start_row+1, column=col+start_col).border = total_border
+                    worksheet.cell(row=len(data)+start_row+2, column=col+start_col).value = f"=AVERAGE({colnum_string(col+start_col)}{start_row+1}:{colnum_string(col+start_col)}{len(data)+start_row})"
+                    worksheet.cell(row=len(data)+start_row+2, column=col+start_col).font = openpyxl.styles.Font(bold=True)
+                    worksheet.cell(row=len(data)+start_row+2, column=col+start_col).number_format = '#,##0.00'
+                    worksheet.cell(row=len(data)+start_row+2, column=col+start_col).border = total_border
+        format_table = True
+        if format_table:
+            # Format the table using openpyxl.worksheet.table.Table and TableStyleInfo objects
+            # Define the table name and range
+            # set table name to a random string to avoid duplicate table names
+            table_name = ''.join(random.choices(string.ascii_uppercase + string.digits, k=10))
+            table_name = table_name.replace(" ", "_")
+            start_column_letter = colnum_string(start_col)
+            table_range = f"{start_column_letter}{start_row}:{colnum_string(len(headers)+start_col-1)}{len(data)+3+start_row}"
+            # print('table_range', table_range)
+        
+
+            # Create a table object with the name and range
+            table = openpyxl.worksheet.table.Table(displayName=table_name, ref=table_range)
+
+            # Create a style object with a predefined style name and options
+            style = openpyxl.worksheet.table.TableStyleInfo(name="TableStyleMedium9", showFirstColumn=False, showLastColumn=False, showRowStripes=True, showColumnStripes=False)
+
+            # Assign the style to the table object
+            table.tableStyleInfo = style
+
+            # Add the table object to the worksheet using ws.add_table method
+            worksheet.add_table(table)
+
+        #Resize the columns using openpyxl.worksheet.worksheet.Worksheet.column_dimensions method
+        # for c, col in enumerate(worksheet.columns):
+        #     max_length = 0
+        #     column = col[0].column_letter
+        #     for cell in col:
+        #         cell.number_format =  get_column_format(headers[c])
+        #         try:
+        #             if len(str(cell.value)) > max_length:
+        #                 max_length = len(str(cell.value))
+        #         except:
+        #             pass
+        #     adjusted_width = (max_length + 2) * 1.2
+        #     worksheet.column_dimensions[column].width = adjusted_width
+
+    # Save the excel file using openpyxl.Workbook.save method
+    workbook.save(filename) 
+
 
         
 

@@ -19,6 +19,7 @@ config = configparser.ConfigParser()
 
 db_cursor = None
 excel_filename = 'sales2.xlsx'
+# excel_filename = 'session_summary.xlsx'
 start_date = '2023-01-01'
 end_date = datetime.datetime.now().strftime('%Y-%m-%d')
 currencyid = 1
@@ -54,6 +55,8 @@ if os.name == "nt":
 	# Define the registry path
     reg_path = r"Software\Elenoc Systems\POSAdmin\Company1"
 
+    logging.info("Reading registry key")
+
 	# Open the registry key using winreg.OpenKey method
     try:
         reg_key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, reg_path)
@@ -62,7 +65,7 @@ if os.name == "nt":
         db_host = winreg.QueryValueEx(reg_key, "dbHost")[0]
         db_port = winreg.QueryValueEx(reg_key, "dbPort")[0]
         db_user = winreg.QueryValueEx(reg_key, "dbUser")[0]
-        db_pass = winreg.QueryValueEx(reg_key, "dbPass")[0]
+        db_pass = 'pg554dm1n@Melivo.com001'
 
 		# Close the registry key using winreg.CloseKey method
         winreg.CloseKey(reg_key)
@@ -88,6 +91,7 @@ elif os.path.isfile(path):
 if db_host and db_port and db_name and db_user and db_pass:
     # Connect to the database
     try:
+        logging.info("Connecting to database: " + str(db_host) + ":" + str(db_port) + "/" + str(db_name))
         conn = psycopg2.connect(
             host=db_host,
             port=int(db_port),
@@ -155,6 +159,14 @@ if db_host and db_port and db_name and db_user and db_pass:
     sales_by_product = db.get_sales_by_product(db_cursor, start_date, end_date, currencyid)
     #Add data to an Excel Sheet
     analytics.data_to_excel_sheet(sales_by_product, excel_filename, 'Sales by Product')
+
+    #Get Pivoted Sessions
+    end_date = '2023-10-15'
+    pivoted_sessions = db.get_session_preview(db_cursor, start_date, end_date, currencyid)
+
+    #Add data to an Excel Sheet
+    print(pivoted_sessions)
+    analytics.data_to_excel_dashboard(pivoted_sessions, excel_filename,62,1)
 
 
     co_data = db.get_companydetails(db_cursor)

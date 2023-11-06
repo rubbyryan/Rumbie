@@ -314,7 +314,59 @@ def get_session_summary(db_cursor, from_date, to_date, currencyid):
                         "currencyid": currencyid})
     return sessions
 
+def get_session_preview(db_cursor, from_date, to_date, currencyid):
+    logging.info("Getting session summary")
+    params = {'from_date': from_date, 'to_date': to_date}
+    ini_sql = "select initiatecashup(sessionid) from sessionstable where endtime is null"
+    db_cursor.execute(ini_sql)
+    sql = """select o.firstname||' '||o.lastname as fullname,count(s.sessionid) as sessions,s.starttime::date as date,pm.method,
+           round(sum(cu.sysamount),2) as sysamount, round(sum(cu.cashieramount),2) as cashieramount, round(sum(cu.varamount),2) as varamount from sessionstable s
+            join cashup cu on s.sessionid=cu.sessionid
+            join operators o on o.operatorid=cu.operatorid
+            join paymentmethods pm on pm.id=cu.paymentmethodid
+            join currencies c on c.currencyid=cu.currencyid
+            where s.starttime>=%(to_date)s
+			group by o.firstname,o.lastname,s.starttime,pm.method
+            order by  s.starttime::date desc,o.firstname||' '||o.lastname ,pm.method"""
+    db_cursor.execute(sql, params)
+    rows = db_cursor.fetchall()
+    sessions = []
+    for (fullname,nsessions,date,method,sysamount,cashieramount,varamount) in rows:
+        sessions.append({"fullname": fullname,
+                        "sessions": nsessions,
+                        "date": date,
+                        "method": method,
+                        "sysamount": sysamount,
+                        "cashieramount": cashieramount,
+                        "varamount": varamount})
+    # get the methods from sessions
+    methods = []
+    for s in sessions:
+        if s['method'] not in methods:
+            methods.append(s['method'])
 
+    # get the fullnames from sessions
+    fullnames = []
+    for s in sessions:
+        if s['fullname'] not in fullnames:
+            fullnames.append(s['fullname'])
+    
+    # Create a list of dictionaries with fullname and methods as keys
+    pivoted_sessions = []
+    for f in fullnames:
+        s = {'fullname': f}
+        for m in methods:
+            s[m] = 0
+        pivoted_sessions.append(s)
+
+    # get the total sysamount for each method and fullname
+    for s in sessions:
+        for p in pivoted_sessions:
+            if s['fullname'] == p['fullname']:
+                p[s['method']] = s['sysamount']
+                
+    return pivoted_sessions
+                
 
 #Get any table as a list of dictionaries
 def get_table(db_cursor, table_name, where_clause=None, params=None):
