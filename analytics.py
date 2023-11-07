@@ -122,6 +122,11 @@ def data_to_excel_sheet(data, filename, sheetname,  start_row=3, start_col=1):
         worksheet.cell(row=1, column=1).alignment = openpyxl.styles.Alignment(horizontal='center')
         worksheet.cell(row=1, column=1).border = title_border
 
+        worksheet.cell(row=2, column=1).value = '=HYPERLINK("#DASHBOARD!A1","Go to Dashboard")'
+        worksheet.cell(row=2, column=1).font = openpyxl.styles.Font(bold=True, size=12, color='2287C2', underline='single')
+        # img = openpyxl.drawing.image.Image('back_button1.jpeg')
+        # img.anchor = 'A1'
+        # worksheet.add_image(img)
 
         # Write the headers using openpyxl.Worksheet.cell method and bold font
         headers = list(data[0].keys())
