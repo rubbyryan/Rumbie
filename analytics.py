@@ -13,6 +13,8 @@ thin_border = Border(top=Side(style='thin'),
                      right=Side(style='thin'),
                      bottom=Side(style='thin'))
 
+title_border = Border(bottom=Side(style='thick', color='2287C2'))
+
 header_dicts = [
     {'departmentname': 'Department Name', 'format': 'General', 'totals': False},
     {'productcode': 'Product Code', 'format': 'General', 'totals': False},
@@ -94,7 +96,7 @@ def colnum_string(n):
     string = chr(65 + remainder) + string
     return string
     
-def data_to_excel_sheet(data, filename, sheetname):
+def data_to_excel_sheet(data, filename, sheetname,  start_row=3, start_col=1):
     logging.info("Adding data to excel sheet - " + sheetname)
     # Load or create the excel file using openpyxl.load_workbook or openpyxl.Workbook method
     try:
@@ -113,18 +115,26 @@ def data_to_excel_sheet(data, filename, sheetname):
     if len(data) == 0:
         logging.info("No data to add to excel sheet - " + sheetname)
     else:
+        # Write and format table title
+        worksheet.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(data[0].keys()))
+        worksheet.cell(row=1, column=1).value = sheetname
+        worksheet.cell(row=1, column=1).font = openpyxl.styles.Font(bold=True, size=16)
+        worksheet.cell(row=1, column=1).alignment = openpyxl.styles.Alignment(horizontal='center')
+        worksheet.cell(row=1, column=1).border = title_border
+
+
         # Write the headers using openpyxl.Worksheet.cell method and bold font
         headers = list(data[0].keys())
         for col, header in enumerate(headers):
-            worksheet.cell(row=1, column=col+1).value = get_header_name(header)
-            worksheet.cell(row=1, column=col+1).font = openpyxl.styles.Font(bold=True)
+            worksheet.cell(row=start_row, column=col+start_col).value = get_header_name(header).upper()
+            worksheet.cell(row=start_row, column=col+start_col).font = openpyxl.styles.Font(bold=True)
 
         
         # Write the data using openpyxl.Worksheet.cell method
         for row, row_data in enumerate(data):
             for col, key in enumerate(row_data):
-                worksheet.cell(row=row+2, column=col+1).value = row_data[key]
-                worksheet.cell(row=row+2, column=col+1).number_format = get_column_format(key)
+                worksheet.cell(row=row+start_row+1, column=col+start_col).value = row_data[key]
+                worksheet.cell(row=row+start_row+1, column=col+start_col).number_format = get_column_format(key)
             # 
             #Add a column total at the bottom of the column
             # for col, header in enumerate(headers):
@@ -148,7 +158,8 @@ def data_to_excel_sheet(data, filename, sheetname):
         # Define the table name and range
         table_name = "Table - " + sheetname 
         table_name = table_name.replace(" ", "_")
-        table_range = f"A1:{colnum_string(len(headers))}{len(data)+3}"
+        start_column_letter = colnum_string(start_col)
+        table_range = f"{start_column_letter}{start_row}:{colnum_string(len(headers)+start_col-1)}{len(data)+3+start_row}"
 
         # Create a table object with the name and range
         table = openpyxl.worksheet.table.Table(displayName=table_name, ref=table_range)
@@ -165,7 +176,7 @@ def data_to_excel_sheet(data, filename, sheetname):
         #Resize the columns using openpyxl.worksheet.worksheet.Worksheet.column_dimensions method
         for c, col in enumerate(worksheet.columns):
             max_length = 0
-            column = col[0].column_letter
+            column = col[start_col].column_letter
             for cell in col:
                 cell.number_format =  get_column_format(headers[c])
                 try:
