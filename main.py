@@ -168,7 +168,9 @@ if db_host and db_port and db_name and db_user and db_pass:
 
     #Add data to an Excel Sheet
     print(pivoted_sessions)
-    analytics.data_to_excel_dashboard(pivoted_sessions, excel_filename,62,1)
+    analytics.data_to_excel_sheet(pivoted_sessions, excel_filename, 'CashUps')
+    # 
+    # analytics.data_to_excel_dashboard(pivoted_sessions, excel_filename,62,1)
 
 
     co_data = db.get_companydetails(db_cursor)
