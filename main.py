@@ -6,6 +6,7 @@ import db
 import os
 import logging
 import datetime
+import time
 logging.basicConfig(format='%(asctime)s,%(msecs)03d %(levelname)-8s [%(filename)s:%(lineno)d] %(message)s',
     datefmt='%Y-%m-%d:%H:%M:%S',
     level=logging.DEBUG)
@@ -167,10 +168,9 @@ if db_host and db_port and db_name and db_user and db_pass:
     pivoted_sessions = db.get_session_preview(db_cursor, start_date, end_date, currencyid)
 
     #Add data to an Excel Sheet
-    print(pivoted_sessions)
     analytics.data_to_excel_sheet(pivoted_sessions, excel_filename, 'CashUps')
     # 
-    # analytics.data_to_excel_dashboard(pivoted_sessions, excel_filename,62,1)
+    
 
 
     co_data = db.get_companydetails(db_cursor)
@@ -196,7 +196,17 @@ if db_host and db_port and db_name and db_user and db_pass:
       <p> Melivo Analytics Team</p>
 
         """
-    # sender.send_data(url, data, excel_filename)
+    # Try to send the data
+    data_sent = sender.send_data(url, data, excel_filename)
+    # If it fails retry in incremental intervals from 5 minutes to 1 hour
+    if not data_sent:
+        for i in range(1, 15):
+            logging.info("Retrying in " + str(i * 5) + " minutes")
+            time.sleep(i * 5 * 60)
+            data_sent = sender.send_data(url, data, excel_filename)
+            if data_sent:
+                break
+    
     conn.close()
 else:
     logging.error("Unable to read configuration file")

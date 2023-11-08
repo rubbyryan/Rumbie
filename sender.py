@@ -15,9 +15,12 @@ def send_data(url, data, filename=None):
         response = requests.post(url=url, data=data, files=files)
         if response.status_code == 200:
             logging.info("Sending data successful")
+            return True
         else:
             logging.error("Sending data failed: " + str(response.status_code) + " - " + response.text)
+            return False
 
     except Exception as e:
         logging.error("Sending data failed: " + str(e))
+        return False
 

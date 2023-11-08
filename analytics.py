@@ -5,13 +5,20 @@ import logging
 from openpyxl.styles.borders import Border, Side
 import random, string
 
+light_blue = '55a6f2'
+table_color_1 = 'b7cce5'
+table_color_2 = 'dce6f2'
 total_border = Border(
 top=Side(style='thin'),
 bottom=Side(style='double'))
-thin_border = Border(top=Side(style='thin'),
-                     left=Side(style='thin'),
-                     right=Side(style='thin'),
-                     bottom=Side(style='thin'))
+thin_border = Border(top=Side(style='thin', color=light_blue),
+                     left=Side(style='thin', color=light_blue),
+                     right=Side(style='thin', color=light_blue),
+                     bottom=Side(style='thin', color=light_blue))
+white_thin_border = Border(top=Side(style='thin', color='FFFFFF'),
+                     left=Side(style='thin', color='FFFFFF'),
+                     right=Side(style='thin', color='FFFFFF'),
+                     bottom=Side(style='thin', color='FFFFFF'))
 
 title_border = Border(bottom=Side(style='thick', color='2287C2'))
 
@@ -196,7 +203,7 @@ def data_to_excel_sheet(data, filename, sheetname,  start_row=3, start_col=1):
     workbook.save(filename) 
 
 
-def session_summary_data_to_excel_sheet(data, filename, sheetname):
+def session_summary_data_to_excel_sheet(data, filename, sheetname,  start_row=3, start_col=1):
     logging.info("Adding data to excel sheet - " + sheetname)
     # Load or create the excel file using openpyxl.load_workbook or openpyxl.Workbook method
     try:
@@ -215,11 +222,26 @@ def session_summary_data_to_excel_sheet(data, filename, sheetname):
     if len(data) == 0:
         logging.info("No data to add to excel sheet - " + sheetname)
     else:
+        # Write and format table title
+        worksheet.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(data[0].keys()))
+        worksheet.cell(row=1, column=1).value = sheetname
+        worksheet.cell(row=1, column=1).font = openpyxl.styles.Font(bold=True, size=16)
+        worksheet.cell(row=1, column=1).alignment = openpyxl.styles.Alignment(horizontal='center')
+        worksheet.cell(row=1, column=1).border = title_border
+
+        worksheet.cell(row=2, column=1).value = '=HYPERLINK("#DASHBOARD!A1","Go to Dashboard")'
+        worksheet.cell(row=2, column=1).font = openpyxl.styles.Font(bold=True, size=12, color='2287C2', underline='single')
+        # Merge the 3 columns
+        worksheet.merge_cells(start_row=2, start_column=start_col, end_row=2, end_column=3)
         # Write the headers using openpyxl.Worksheet.cell method and bold font
         headers = list(data[0].keys())
         for col, header in enumerate(headers):
-            worksheet.cell(row=1, column=col+1).value = get_header_name(header)
-            worksheet.cell(row=1, column=col+1).font = openpyxl.styles.Font(bold=True)
+            worksheet.cell(row=start_row+1, column=col+start_col).value = get_header_name(header)
+            worksheet.cell(row=start_row+1, column=col+start_col).font = openpyxl.styles.Font(bold=True, size=12, color='FFFFFF')
+
+        #Add blue background to headers
+        for c in range(1,len(headers)+1):
+            worksheet.cell(row=start_row+1, column=c).fill = openpyxl.styles.PatternFill(start_color='3221cc', end_color='3221cc', fill_type='solid')
 
         #Set Column Widths
         worksheet.column_dimensions['A'].width = 2.5
@@ -229,19 +251,19 @@ def session_summary_data_to_excel_sheet(data, filename, sheetname):
         worksheet.column_dimensions['E'].width = 18
         worksheet.column_dimensions['F'].width = 20
         worksheet.column_dimensions['G'].width = 8.7
-        worksheet.column_dimensions['H'].width = 14
-        worksheet.column_dimensions['I'].width = 14
-        worksheet.column_dimensions['J'].width = 14
+        worksheet.column_dimensions['H'].width = 15.5
+        worksheet.column_dimensions['I'].width = 15.5
+        worksheet.column_dimensions['J'].width = 15.5
 
         # Merge the first 3 columns
-        worksheet.merge_cells(start_row=1, start_column=1, end_row=1, end_column=3)
+        worksheet.merge_cells(start_row=start_row+1, start_column=start_col, end_row=start_row+1, end_column=3)
         prev_date = ''
         fullname = ''
         currency = ''
         sysamnt = {}
         cashieramnt = {}
         varamnt = {}
-        last_row = 0
+        last_row = start_row
         for row, row_data in enumerate(data):
             if row == 0:
                 last_row = last_row +2
@@ -249,12 +271,15 @@ def session_summary_data_to_excel_sheet(data, filename, sheetname):
                 last_row = last_row +1
             group_changed = False
             if prev_date != row_data['date']:
-                worksheet.merge_cells(start_row=last_row, start_column=1, end_row=last_row, end_column=9)
-                worksheet.cell(row=last_row, column=1).value = row_data['date']
-                worksheet.cell(row=last_row, column=1).font = openpyxl.styles.Font(bold=True)
+                worksheet.merge_cells(start_row=last_row, start_column=start_col, end_row=last_row, end_column=10)
+                worksheet.cell(row=last_row, column=start_col).value = row_data['date']
+                worksheet.cell(row=last_row, column=start_col).font = openpyxl.styles.Font(bold=True)
                 #Left align the date
-                worksheet.cell(row=last_row, column=1).alignment = openpyxl.styles.Alignment(horizontal='left')
-                worksheet.cell(row=last_row, column=1).number_format = 'DD-MM-YYYY'                
+                worksheet.cell(row=last_row, column=start_col).alignment = openpyxl.styles.Alignment(horizontal='left')
+                worksheet.cell(row=last_row, column=start_col).number_format = 'DD-MM-YYYY' 
+                worksheet.cell(row=last_row, column=start_col).border = thin_border   
+                # very light blue background
+                worksheet.cell(row=last_row, column=start_col).fill = openpyxl.styles.PatternFill(start_color='E6F3FF', end_color='E6F3FF', fill_type='solid')            
                 prev_date = row_data['date']
                 group_changed = True
                 last_row = last_row+1
@@ -262,27 +287,36 @@ def session_summary_data_to_excel_sheet(data, filename, sheetname):
             if fullname != row_data['fullname'] or group_changed:
                 # print('fullname', fullname)
                 # last_row = last_row+1
-                # worksheet.merge_cells(start_row=last_row, start_column=1, end_row=last_row, end_column=9)
-                worksheet.cell(row=last_row, column=2).value = row_data['fullname']
-                worksheet.cell(row=last_row, column=2).font = openpyxl.styles.Font(bold=True)
+                worksheet.merge_cells(start_row=last_row, start_column=start_col+1, end_row=last_row, end_column=10)
+                worksheet.cell(row=last_row, column=start_col + 1).value = row_data['fullname']
+                worksheet.cell(row=last_row, column=start_col + 1).font = openpyxl.styles.Font(bold=True)
+                worksheet.cell(row=last_row, column=start_col + 1 ).border = thin_border 
                 fullname = row_data['fullname']
                 last_row = last_row+1
                 group_changed = True
 
-            worksheet.cell(row=last_row, column=3).value = row_data['sessionid']
-            worksheet.cell(row=last_row, column=4).value = row_data['starttime']
-            worksheet.cell(row=last_row, column=5).value = row_data['endtime']
-            worksheet.cell(row=last_row, column=6).value = row_data['method']
-            worksheet.cell(row=last_row, column=7).value = row_data['abbrev']
-            worksheet.cell(row=last_row, column=8).value = row_data['sysamount']
-            worksheet.cell(row=last_row, column=8).number_format = '#,##0.00'
-            worksheet.cell(row=last_row, column=9).value = row_data['cashieramount']
-            worksheet.cell(row=last_row, column=9).number_format = '#,##0.00'
-            worksheet.cell(row=last_row, column=10).value = row_data['varamount']
-            worksheet.cell(row=last_row, column=10).number_format = '#,##0.00'
+            worksheet.cell(row=last_row, column=start_col + 2).value = row_data['sessionid']
+            worksheet.cell(row=last_row, column=start_col + 3).value = row_data['starttime']
+            worksheet.cell(row=last_row, column=start_col + 4).value = row_data['endtime']
+            worksheet.cell(row=last_row, column=start_col + 5).value = row_data['method']
+            worksheet.cell(row=last_row, column=start_col + 6).value = row_data['abbrev']
+            worksheet.cell(row=last_row, column=start_col + 7).value = row_data['sysamount']
+            worksheet.cell(row=last_row, column=start_col + 7).number_format = '#,##0.00'
+            worksheet.cell(row=last_row, column=start_col + 8).value = row_data['cashieramount']
+            worksheet.cell(row=last_row, column=start_col + 8).number_format = '#,##0.00'
+            worksheet.cell(row=last_row, column=start_col + 9).value = row_data['varamount']
+            worksheet.cell(row=last_row, column=start_col + 9).number_format = '#,##0.00'
+
+            # Add alternating background color
+            if row % 2 == 0:
+                for c in range(3,11):
+                    worksheet.cell(row=last_row, column=c).fill = openpyxl.styles.PatternFill(start_color=table_color_1, end_color=table_color_1, fill_type='solid')
+            else:
+                for c in range(3,11):
+                    worksheet.cell(row=last_row, column=c).fill = openpyxl.styles.PatternFill(start_color=table_color_2, end_color=table_color_2, fill_type='solid')
 
             for c in range(3,11):
-                worksheet.cell(row=last_row, column=c).border = thin_border
+                worksheet.cell(row=last_row, column=c).border = white_thin_border
 
             
             # last_row = last_row+1

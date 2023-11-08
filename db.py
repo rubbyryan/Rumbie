@@ -291,7 +291,7 @@ def get_session_summary(db_cursor, from_date, to_date, currencyid):
     ini_sql = "select initiatecashup(sessionid) from sessionstable where endtime is null"
     db_cursor.execute(ini_sql)
     sql = """select o.firstname||' '||o.lastname as fullname,s.sessionid,s.starttime::date as date,s.starttime,s.endtime,pm.method,c.abbrev,
-            cu.sysamount, cu.cashieramount, cu.varamount, cu.currencyid from sessionstable s
+            cu.sysamount, cu.cashieramount, cu.varamount from sessionstable s
             join cashup cu on s.sessionid=cu.sessionid
             join operators o on o.operatorid=cu.operatorid
             join paymentmethods pm on pm.id=cu.paymentmethodid
@@ -300,7 +300,7 @@ def get_session_summary(db_cursor, from_date, to_date, currencyid):
     db_cursor.execute(sql, params)
     rows = db_cursor.fetchall()
     sessions = []
-    for (fullname,sessionid,date,starttime,endtime,method,abbrev,sysamount,cashieramount,varamount,currencyid) in rows:
+    for (fullname,sessionid,date,starttime,endtime,method,abbrev,sysamount,cashieramount,varamount) in rows:
         sessions.append({"fullname": fullname,
                         "sessionid": sessionid,
                         "date": date,
@@ -310,8 +310,7 @@ def get_session_summary(db_cursor, from_date, to_date, currencyid):
                         "abbrev": abbrev,
                         "sysamount": sysamount,
                         "cashieramount": cashieramount,
-                        "varamount": varamount,
-                        "currencyid": currencyid})
+                        "varamount": varamount})
     return sessions
 
 def get_session_preview(db_cursor, from_date, to_date, currencyid):
