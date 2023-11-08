@@ -164,7 +164,6 @@ if db_host and db_port and db_name and db_user and db_pass:
     analytics.data_to_excel_sheet(sales_by_product, excel_filename, 'Sales by Product')
 
     #Get Pivoted Sessions
-    end_date = '2023-10-15'
     pivoted_sessions = db.get_session_preview(db_cursor, start_date, end_date, currencyid)
 
     #Add data to an Excel Sheet
