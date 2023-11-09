@@ -6,6 +6,7 @@ import db
 import os
 import logging
 import datetime
+import time
 logging.basicConfig(format='%(asctime)s,%(msecs)03d %(levelname)-8s [%(filename)s:%(lineno)d] %(message)s',
     datefmt='%Y-%m-%d:%H:%M:%S',
     level=logging.DEBUG)
@@ -19,9 +20,12 @@ config = configparser.ConfigParser()
 
 db_cursor = None
 excel_filename = 'sales2.xlsx'
-start_date = '2023-01-01'
-end_date = datetime.datetime.now().strftime('%Y-%m-%d')
+# excel_filename = 'session_summary.xlsx'
+#end_date = yersterday
+end_date = (datetime.datetime.now() - datetime.timedelta(days=1)).strftime('%Y-%m-%d')
+
 currencyid = 1
+reg_key_found = False
 
 # subtract 3 months from end date as isodate string
 start_date = (datetime.datetime.strptime(end_date, '%Y-%m-%d') - datetime.timedelta(days=90)).strftime('%Y-%m-%d')
@@ -33,7 +37,6 @@ db_pass = None
 # Get commandline arguments
 args = sys.argv[1:]
 path = None
-registry_found = False
 if args:
     opts, args = getopt.getopt(args,"c:",["config="])
     for opt, arg in opts:
@@ -49,11 +52,17 @@ if path is None:
 
 # Check if the operating system is windows
 if os.name == "nt":
+    # Create MelivoBackups folder if it does not exist
+    if not os.path.exists(r"C:\MelivoBackups"):
+        os.makedirs(r"C:\MelivoBackups")
+    excel_filename = r"C:\MelivoBackups\sales2.xlsx"
 	# Define the values to read
     values = ["dbName", "dbHost", "dbPort", "dbPass", "dbUser"]
 
 	# Define the registry path
     reg_path = r"Software\Elenoc Systems\POSAdmin\Company1"
+
+    logging.info("Reading registry key")
 
 	# Open the registry key using winreg.OpenKey method
     try:
@@ -63,15 +72,15 @@ if os.name == "nt":
         db_host = winreg.QueryValueEx(reg_key, "dbHost")[0]
         db_port = winreg.QueryValueEx(reg_key, "dbPort")[0]
         db_user = winreg.QueryValueEx(reg_key, "dbUser")[0]
-        db_pass = winreg.QueryValueEx(reg_key, "dbPass")[0]
+        db_pass = 'pg554dm1n@Melivo.com001'
         currencyid = winreg.QueryValueEx(reg_key, "currencyid")[0] or 1
-        registry_found = True
+        reg_key_found = True
 		# Close the registry key using winreg.CloseKey method
         winreg.CloseKey(reg_key)
     except FileNotFoundError:
-        print("The registry key does not exist.")
+        logging.info("The registry key does not exist.")
 
-if os.path.isfile(path) and not registry_found:
+if os.path.isfile(path) and not reg_key_found:
     logging.info("Reading configuration file")
     config.read(path)
 
@@ -90,6 +99,7 @@ if os.path.isfile(path) and not registry_found:
 if db_host and db_port and db_name and db_user and db_pass:
     # Connect to the database
     try:
+        logging.info("Connecting to database: " + str(db_host) + ":" + str(db_port) + "/" + str(db_name))
         conn = psycopg2.connect(
             host=db_host,
             port=int(db_port),
@@ -104,6 +114,14 @@ if db_host and db_port and db_name and db_user and db_pass:
         logging.error("Unable to connect to database")
         print(e)
         sys.exit(1)
+
+
+     #Get Sessions Summary
+    sessions_summary = db.get_session_summary(db_cursor, start_date, end_date, currencyid)
+    # Add grouped summary data to an Excel Sheet
+    analytics.session_summary_data_to_excel_sheet(sessions_summary, excel_filename, 'Grouped Summary')
+    # #Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(sessions_summary, excel_filename, 'Sessions Summary')
 
     #Get profitable products
     profitable_products_data = db.get_most_profitable_products(db_cursor, start_date, end_date, currencyid)
@@ -150,6 +168,15 @@ if db_host and db_port and db_name and db_user and db_pass:
     #Add data to an Excel Sheet
     analytics.data_to_excel_sheet(sales_by_product, excel_filename, 'Sales by Product')
 
+    #Get Pivoted Sessions
+    pivoted_sessions = db.get_session_preview(db_cursor, start_date, end_date, currencyid)
+
+    #Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(pivoted_sessions, excel_filename, 'CashUps')
+    # 
+    
+
+
     co_data = db.get_companydetails(db_cursor)
     co_data['start_date'] = start_date
     co_data['end_date'] = end_date
@@ -173,7 +200,17 @@ if db_host and db_port and db_name and db_user and db_pass:
       <p> Melivo Analytics Team</p>
 
         """
-    sender.send_data(url, data, excel_filename)
+    # Try to send the data
+    data_sent = sender.send_data(url, data, excel_filename)
+    # If it fails retry in incremental intervals from 5 minutes to 1 hour
+    if not data_sent:
+        for i in range(1, 15):
+            logging.info("Retrying in " + str(i * 5) + " minutes")
+            time.sleep(i * 5 * 60)
+            data_sent = sender.send_data(url, data, excel_filename)
+            if data_sent:
+                break
+    
     conn.close()
 else:
     logging.error("Unable to read configuration file")

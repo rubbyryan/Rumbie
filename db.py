@@ -365,6 +365,27 @@ def get_session_preview(db_cursor, from_date, to_date, currencyid):
                 p[s['method']] = s['sysamount']
                 
     return pivoted_sessions
+
+#Get products sold today
+def get_products_sold_today(db_cursor, from_date, to_date, currencyid):
+    logging.info("Getting products sold today")
+    params = {'from_date': from_date, 'to_date': to_date}
+    sql = """select productcode,description,round(avg(stdunitprice),2) as average_unit_price,count(*) as quantity,
+            round(avg(stdprice),2) as average_price from saledetails where saleid in 
+            (select saleid from sales where saledate::date=%(to_date)s::date)
+            group by productcode,description
+            order by description"""
+    sql = currency_shift(sql, currencyid)
+    db_cursor.execute(sql, params)
+    rows = db_cursor.fetchall()
+    products = []
+    for (productcode,description,average_unit_price,quantity,average_price) in rows:
+        products.append({"productcode": productcode,
+                        "description": description,
+                        "average_unit_price": average_unit_price,
+                        "quantity": quantity,
+                        "average_price": average_price})
+    return products
                 
 
 #Get any table as a list of dictionaries

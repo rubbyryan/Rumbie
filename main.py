@@ -1,5 +1,6 @@
 # Import the configparser module
 import configparser, sys, getopt, os.path, psycopg2, psycopg2.extras
+import shutil
 import analytics
 import sender
 import db
@@ -21,8 +22,9 @@ config = configparser.ConfigParser()
 db_cursor = None
 excel_filename = 'sales2.xlsx'
 # excel_filename = 'session_summary.xlsx'
-start_date = '2023-01-01'
-end_date = datetime.datetime.now().strftime('%Y-%m-%d')
+#end_date = yersterday
+end_date = (datetime.datetime.now() - datetime.timedelta(days=1)).strftime('%Y-%m-%d')
+
 currencyid = 1
 reg_key_found = False
 
@@ -33,6 +35,7 @@ db_host = None
 db_port = None
 db_user = None
 db_pass = None
+url = 'https://notify.co.zw/gw/fwd/analytics'
 # Get commandline arguments
 args = sys.argv[1:]
 path = None
@@ -51,6 +54,13 @@ if path is None:
 
 # Check if the operating system is windows
 if os.name == "nt":
+    # Create MelivoBackups folder if it does not exist
+    if not os.path.exists(r"C:\MelivoBackups"):
+        os.makedirs(r"C:\MelivoBackups")
+    # if excel_filename exists copy it to melivobackups
+    if os.path.isfile(excel_filename):
+        shutil.copy(excel_filename, r"C:\MelivoBackups")
+    excel_filename = r"C:\MelivoBackups\sales2.xlsx"
 	# Define the values to read
     values = ["dbName", "dbHost", "dbPort", "dbPass", "dbUser"]
 
@@ -73,7 +83,7 @@ if os.name == "nt":
 		# Close the registry key using winreg.CloseKey method
         winreg.CloseKey(reg_key)
     except FileNotFoundError:
-        print("The registry key does not exist.")
+        logging.info("The registry key does not exist.")
 
 if os.path.isfile(path) and not reg_key_found:
     logging.info("Reading configuration file")
@@ -88,7 +98,7 @@ if os.path.isfile(path) and not reg_key_found:
     if not currencyid:
         currencyid = 1
 
-    url = config.get('url','url')
+    url = config.get('url','url') or  url
 
     
 if db_host and db_port and db_name and db_user and db_pass:
@@ -162,6 +172,11 @@ if db_host and db_port and db_name and db_user and db_pass:
     sales_by_product = db.get_sales_by_product(db_cursor, start_date, end_date, currencyid)
     #Add data to an Excel Sheet
     analytics.data_to_excel_sheet(sales_by_product, excel_filename, 'Sales by Product')
+
+    #Get Products Sold Today
+    products_sold_today = db.get_products_sold_today(db_cursor, start_date, end_date, currencyid)
+    #Add data to an Excel Sheet
+    analytics.data_to_excel_sheet(products_sold_today, excel_filename, 'Products Sold Today')
 
     #Get Pivoted Sessions
     pivoted_sessions = db.get_session_preview(db_cursor, start_date, end_date, currencyid)
