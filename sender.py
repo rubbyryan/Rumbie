@@ -3,8 +3,6 @@ import logging, os, sys
 
 def send_data(url, data, filename=None):
     logging.info("Sending data to " + url)
-    script_directory = os.path.dirname(os.path.abspath(sys.argv[0]))
-    filename = script_directory + '/' + filename
     if filename:
         file = open(filename,'rb')
         files = {"file": file}
@@ -24,3 +22,4 @@ def send_data(url, data, filename=None):
         logging.error("Sending data failed: " + str(e))
         return False
 
+# send_data('https://notify.co.zw/gw/fwd/analytics', {'data': 'data'}, 'sales2.xlsx')
